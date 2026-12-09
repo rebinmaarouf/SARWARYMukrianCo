@@ -220,6 +220,11 @@ class ExchangeController extends Controller
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json(['errors' => $e->errors()], 422);
         } catch (\Exception $e) {
+            \Log::error('Exchange store failed: ' . $e->getMessage(), [
+                'user_id' => auth()->id(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
             return response()->json(['error' => $e->getMessage()], 500);
         }
     }
