@@ -220,7 +220,7 @@
         <div class="no-print mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/5 shadow-sm p-6 rounded-3xl flex items-center justify-between gap-4 hover:border-amber-500 transition-all">
             <div class="space-y-1">
-              <span class="text-[10px] font-black text-amber-600 dark:text-amber-500 uppercase tracking-wider block">کۆی قازانجی غەمولە (Total Commission)</span>
+              <span class="text-[10px] font-black text-amber-600 dark:text-amber-500 uppercase tracking-wider block">کۆی قازانجی عمولە (Total Commission)</span>
               <p class="text-xl font-black text-slate-900 dark:text-white">{{ formatNum(totalCommissionIQD) }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">IQD</span></p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-lg shadow-xs">
@@ -362,7 +362,7 @@
         <section class="page-break">
           <div class="flex items-center gap-2 mb-3 print:mb-1.5">
             <div class="w-2 h-6 bg-blue-600 dark:bg-blue-500 rounded-full print:h-4"></div>
-            <h3 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tighter print:text-[10px] italic">ووردبینی جوڵەی سندوقەکان (Vault Analytics)</h3>
+            <h3 class="text-sm font-black text-slate-900 uppercase tracking-tighter print:text-[10px] italic">ووردبینی جوڵەی سندوقەکان (Vault Analytics)</h3>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="w-full text-right border-collapse print:text-[9px] min-w-[800px]">
@@ -378,8 +378,8 @@
             <tbody class="divide-y divide-slate-100 dark:divide-white/5">
               <template v-for="f in data.vault_forensics" :key="f.vault_id + '_' + f.currency_code">
                 <!-- Main Row (Clickable) -->
-                <tr @click="toggleRow(f)" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all group print:cursor-default">
-                  <td class="px-4 py-2.5 font-black text-slate-800 dark:text-slate-200 print:py-1 flex items-center gap-2">
+                <tr @click="toggleRow(f)" class="cursor-pointer hover:bg-slate-50 transition-all group print:cursor-default">
+                  <td class="px-4 py-2.5 font-black text-slate-900 print:py-1 flex items-center gap-2">
                     <span class="no-print text-slate-400 dark:text-slate-500 transition-transform duration-300 group-hover:text-blue-500 dark:group-hover:text-blue-400" :class="{ 'rotate-180 text-blue-600 dark:text-blue-400': isExpanded(f) }">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"/></svg>
                     </span>
@@ -465,19 +465,19 @@
         </section>
 
         <!-- Zero-Error Physical Vault vs Commission Vault Audit Verification -->
-        <div class="no-print mt-6 bg-blue-50/50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/50 p-6 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-colors duration-300">
+        <div class="no-print mt-6 bg-blue-50 border border-blue-200 p-6 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 transition-colors duration-300">
           <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-blue-600 dark:bg-blue-500 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-md shadow-blue-600/20 dark:shadow-none">
+            <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-xl shrink-0 shadow-md shadow-blue-600/20">
               🛡️
             </div>
             <div class="space-y-1 text-right">
-              <h4 class="text-sm font-black text-blue-950 dark:text-blue-100">پشکنینی فۆڕێنسیکی سندوقی فیزیکی و غەمولە (Zero-Error Physical & Commission Separation)</h4>
-              <p class="text-xs text-blue-900/80 dark:text-blue-200/80 leading-relaxed font-semibold">
-                لە سیستەمی ژمێریاری سەروەری موکریاندا، تەنها یەک قاسەی فیزیکی هەیە. کاتێک غەمولە وەردەگیرێت، پارە کاشەکە دەچێتە ناو سندوقی سەرەکی فیزیکی، بەڵام لە ڕووی حیسابییەوە وەک داهاتی غەمولە لە تۆماری جیاوازدا جیا دەکرێتەوە بەبێ ئەوەی هیچ بڕە پارەیەک دووجار ئەژمار بکرێت (No Double Counting). باڵانسی کۆتایی قاسە تەواو هاوتا و دروستە لەگەڵ کاشی ناو دەستت.
+              <h4 class="text-sm font-black text-blue-950">پشکنینی فۆڕێنسیکی سندوقی فیزیکی و عمولە (Zero-Error Physical & Commission Separation)</h4>
+              <p class="text-xs text-blue-900/90 leading-relaxed font-semibold">
+                لە سیستەمی ژمێریاری سەروەری موکریاندا، تەنها یەک قاسەی فیزیکی هەیە. کاتێک عمولە وەردەگیرێت، پارە کاشەکە دەچێتە ناو سندوقی سەرەکی فیزیکی، بەڵام لە ڕووی حیسابییەوە وەک داهاتی عمولە لە تۆماری جیاوازدا جیا دەکرێتەوە بەبێ ئەوەی هیچ بڕە پارەیەک دووجار ئەژمار بکرێت (No Double Counting). باڵانسی کۆتایی قاسە تەواو هاوتا و دروستە لەگەڵ کاشی ناو دەستت.
               </p>
             </div>
           </div>
-          <span class="px-4 py-2 bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 rounded-xl font-black text-xs border border-blue-200 dark:border-blue-800/50 tracking-wider shrink-0 shadow-xs transition-colors duration-300">
+          <span class="px-4 py-2 bg-slate-900 text-emerald-400 rounded-xl font-black text-xs border border-slate-800 tracking-wider shrink-0 shadow-xs transition-colors duration-300">
             ئەژماری دووبارە نەبووەتەوە (100% Accurate)
           </span>
         </div>
@@ -486,7 +486,7 @@
         <section class="page-break">
           <div class="flex items-center gap-2 mb-3 print:mb-1.5">
             <div class="w-2 h-6 bg-emerald-600 rounded-full print:h-4"></div>
-            <h3 class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-tighter print:text-[10px]">١. ماڵ و سامان (Assets)</h3>
+            <h3 class="text-sm font-black text-slate-900 uppercase tracking-tighter print:text-[10px]">١. ماڵ و سامان (Assets)</h3>
           </div>
           <div class="overflow-x-auto scrollbar-thin">
             <table class="w-full text-right border-collapse print:text-[9px] min-w-[800px]">
