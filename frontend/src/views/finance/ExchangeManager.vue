@@ -22,11 +22,11 @@
 
     <!-- Base Currency Toggle (Cross-Currency) -->
     <div class="flex justify-center mb-8 no-print" dir="rtl">
-      <div class="bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-white/5 shadow-sm flex items-center gap-1">
-        <button @click="setBaseCurrency('IQD')" :class="['px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all', baseCurrency === 'IQD' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800']">
+      <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-1">
+        <button @click="setBaseCurrency('IQD')" :class="['px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all', baseCurrency === 'IQD' ? 'bg-slate-900 text-white shadow-md' : 'text-slate-600 hover:bg-slate-100']">
           ئاڵوگۆڕ بەرامبەر دینار (IQD)
         </button>
-        <button @click="setBaseCurrency('USD')" :class="['px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all', baseCurrency === 'USD' ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800']">
+        <button @click="setBaseCurrency('USD')" :class="['px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all', baseCurrency === 'USD' ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20' : 'text-slate-600 hover:bg-slate-100']">
           ئاڵوگۆڕ بەرامبەر دۆلار (USD)
         </button>
       </div>
@@ -202,50 +202,51 @@
       <div class="overflow-x-auto scrollbar-thin">
         <table class="w-full text-right min-w-[1100px]" dir="rtl">
           <thead>
-            <tr class="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 text-[9px] font-black uppercase tracking-[0.3em] border-b border-slate-200 dark:border-white/5 transition-colors">
-              <th class="px-8 py-6 text-right">ناسنامە #</th>
-              <th class="px-8 py-6 text-right">کات و بەروار</th>
-              <th class="px-8 py-6 text-center">جۆری جوڵە</th>
-              <th class="px-8 py-6 text-right">ناوی مشتەری</th>
-              <th class="px-8 py-6 text-right">بڕی مامەڵە</th>
-              <th class="px-8 py-6 text-center">نرخی گۆڕینەوە</th>
-              <th class="px-8 py-6 text-left">قازانجی ڕاستەقینە</th>
+            <tr class="bg-slate-50 text-slate-600 text-[10px] font-black uppercase tracking-[0.2em] border-b border-slate-200 transition-colors">
+              <th class="px-8 py-5 text-right">ناسنامە #</th>
+              <th class="px-8 py-5 text-right">کات و بەروار</th>
+              <th class="px-8 py-5 text-center">جۆری جوڵە</th>
+              <th class="px-8 py-5 text-right">ناوی مشتەری</th>
+              <th class="px-8 py-5 text-right">بڕی مامەڵە</th>
+              <th class="px-8 py-5 text-center">نرخی گۆڕینەوە</th>
+              <th class="px-8 py-5 text-left">قازانجی ڕاستەقینە</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 font-semibold text-slate-700">
-            <tr v-for="t in filteredTransactions" :key="t.id" class="group hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all border-b border-slate-100 dark:border-white/5 last:border-0">
-              <td class="px-8 py-6">
-                <span class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/5 text-slate-700 dark:text-slate-300 rounded-xl text-[10px] font-black transition-colors">
+          <tbody class="divide-y divide-slate-100 font-semibold text-slate-700 bg-white">
+            <tr v-for="t in filteredTransactions" :key="t.id" class="group hover:bg-slate-50/90 transition-all border-b border-slate-100 last:border-0">
+              <td class="px-8 py-5">
+                <span class="px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-800 rounded-xl text-xs font-mono font-black transition-colors">
                   #{{ t.id }}
                 </span>
               </td>
-              <td class="px-8 py-6 text-slate-500 dark:text-slate-400 font-bold text-xs">{{ formatFullTime(t.created_at) }}</td>
-              <td class="px-8 py-6 text-center">
-                <span class="px-4 py-1.5 rounded-xl text-[9px] font-black uppercase" :class="t.type === 'buy' ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20' : 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20'">
+              <td class="px-8 py-5 text-slate-600 font-bold text-xs">{{ formatFullTime(t.created_at) }}</td>
+              <td class="px-8 py-5 text-center">
+                <span class="px-4 py-1.5 rounded-xl text-[11px] font-black uppercase" :class="t.type === 'buy' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
                   {{ t.type === 'buy' ? 'کڕین' : 'فرۆشتن' }}
                 </span>
               </td>
-              <td class="px-8 py-6">
+              <td class="px-8 py-5">
                 <div class="flex flex-col">
-                   <span class="text-slate-900 dark:text-white font-bold text-sm">{{ t.client_name || t.account?.name }}</span>
-                   <span class="text-[9px] text-slate-500 dark:text-slate-400 font-black uppercase">{{ t.account?.code }}</span>
+                   <span v-if="t.client_name || t.account?.name" class="text-slate-900 font-bold text-sm">{{ t.client_name || t.account?.name }}</span>
+                   <span v-else class="inline-flex items-center w-fit px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">نەقد (قاصە)</span>
+                   <span v-if="t.account?.code" class="text-[10px] text-slate-500 font-mono font-black uppercase mt-0.5">{{ t.account?.code }}</span>
                 </div>
               </td>
-              <td class="px-8 py-6">
-                <div class="flex flex-col">
-                   <span class="text-slate-900 dark:text-white font-black text-lg tracking-tight">{{ formatNum(t.primary_amount) }} <span class="text-xs text-slate-500 dark:text-slate-400">{{ t.primary_currency }}</span></span>
-                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-bold italic">{{ formatNum(t.secondary_amount) }} {{ t.secondary_currency }}</span>
+              <td class="px-8 py-5">
+                <div class="flex flex-col items-end w-fit" dir="ltr">
+                   <span class="text-slate-900 font-mono font-black text-lg tracking-tight tabular-nums">{{ formatNum(t.primary_amount) }} <span class="text-xs font-bold text-blue-600">{{ t.primary_currency }}</span></span>
+                   <span class="text-xs text-slate-500 font-mono font-bold tabular-nums">{{ formatNum(t.secondary_amount) }} {{ t.secondary_currency }}</span>
                 </div>
               </td>
-              <td class="px-8 py-6 text-center font-black text-slate-600 dark:text-slate-300 font-mono text-sm">{{ formatNum(t.rate) }}</td>
-              <td class="px-8 py-6 text-left flex items-center justify-end gap-6">
-                 <span class="font-black text-lg font-mono" :class="t.profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'">
+              <td class="px-8 py-5 text-center font-black text-slate-800 font-mono text-sm tabular-nums">{{ formatNum(t.rate) }}</td>
+              <td class="px-8 py-5 text-left flex items-center justify-end gap-4">
+                 <span class="font-black text-lg font-mono tabular-nums" dir="ltr" :class="t.profit > 0 ? 'text-emerald-600' : (t.profit < 0 ? 'text-rose-600' : 'text-slate-500')">
                     {{ t.profit > 0 ? '+' : '' }}{{ formatNum(t.profit) }} <span class="text-xs">{{ t.secondary_currency }}</span>
                  </span>
-                 <button @click="printInvoice(t)" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
+                 <button @click="printInvoice(t)" class="p-2 hover:bg-slate-100 rounded-xl text-slate-500 hover:text-slate-900 transition-all" title="چاپکردنی وەسڵ">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                  </button>
-                 <button v-if="authStore.isSuperAdmin || authStore?.permissions?.includes('delete journals')" @click="deleteTransaction(t)" class="p-2 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-all" title="سڕینەوەی مامەڵە">
+                 <button v-if="authStore.isSuperAdmin || authStore?.permissions?.includes('delete journals')" @click="deleteTransaction(t)" class="p-2 hover:bg-rose-50 rounded-xl text-slate-500 hover:text-rose-600 transition-all" title="سڕینەوەی مامەڵە">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                  </button>
               </td>
