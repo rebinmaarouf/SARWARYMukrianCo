@@ -167,8 +167,8 @@
                   v-model="tomanPer100Usd"
                   @input="computeTomanFromUsd"
                   type="number"
-                  step="0.1"
-                  placeholder="بۆ نموونە: 7"
+                  step="any"
+                  placeholder="بۆ نموونە: 28"
                   dir="ltr"
                   class="w-full sm:w-44 bg-amber-50/70 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 font-mono font-black text-base rounded-2xl pt-5 pb-2 px-4 outline-none text-center"
                 />

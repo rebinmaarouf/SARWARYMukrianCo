@@ -11,7 +11,7 @@
       <div class="flex items-center gap-4 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
          <div class="text-right">
             <span class="text-[9px] font-black text-slate-500 uppercase block">نرخی فەرمی دۆلار (سیستم)</span>
-            <span class="text-xl font-black text-emerald-600">100 USD = {{ formatNum(Math.round(usdRate * 100)) }} <span class="text-xs text-slate-600">IQD</span></span>
+            <span dir="ltr" class="inline-block text-xl font-mono font-black text-emerald-600 tabular-nums">100 USD = {{ formatNum(Math.round(usdRate * 100)) }} <span class="text-xs text-slate-600">IQD</span></span>
          </div>
          <div class="w-px h-10 bg-slate-200"></div>
          <button @click="fetchData" class="p-2 hover:bg-slate-100 rounded-xl transition-all text-slate-600 hover:text-slate-900">
@@ -71,8 +71,8 @@
              </div>
           </div>
           <div class="text-left">
-             <span class="text-[9px] font-black text-slate-500 uppercase block">نرخی فەرمی سیستم</span>
-             <span class="text-lg font-black text-slate-800" :class="getSystemRateDisplay() === 'دیاری نەکراوە' ? 'text-rose-600 text-sm' : ''">{{ getSystemRateDisplay() }}</span>
+             <span class="text-[9px] font-black text-slate-500 uppercase block">نرخی فەرمی سیستم (لە ڕێکخستنی دراوەکان)</span>
+             <span dir="ltr" class="inline-block text-lg font-mono font-black text-slate-800 tabular-nums" :class="getSystemRateDisplay() === 'دیاری نەکراوە' ? 'text-rose-600 text-sm' : ''">{{ getSystemRateDisplay() }}</span>
           </div>
         </div>
 
@@ -90,10 +90,15 @@
             
             <div class="flex flex-col gap-3">
               <div class="space-y-2">
-                <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest px-2">{{ activePair.rateLabel }}</label>
+                <div class="flex items-center justify-between px-2 gap-2">
+                  <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ activePair.rateLabel }}</label>
+                  <button type="button" @click="resetToOfficialRate(tradeType)" class="text-[10px] font-black text-blue-600 hover:text-blue-800 underline underline-offset-2 whitespace-nowrap">
+                    نرخی فەرمی ↺
+                  </button>
+                </div>
                 <div class="relative">
-                  <input :ref="el => { rateRefs[tradeType] = el }" v-model="forms[tradeType].rate_text" @input="calculate(tradeType, 'rate')" @blur="validateField(tradeType, 'rate')" type="text"
-                    class="w-full bg-slate-50 border border-slate-200 rounded-3xl p-5 text-3xl font-black text-blue-600 focus:border-blue-600 outline-none transition-all shadow-xs" />
+                  <input :ref="el => { rateRefs[tradeType] = el }" v-model="forms[tradeType].rate_text" @input="calculate(tradeType, 'rate')" @blur="validateField(tradeType, 'rate')" type="text" inputmode="decimal" dir="ltr"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-3xl p-5 text-3xl font-mono font-black text-blue-600 focus:border-blue-600 outline-none transition-all shadow-xs text-right tabular-nums" />
                 </div>
               </div>
               
@@ -112,17 +117,31 @@
           </div>
 
           <!-- Total Result Panel -->
-          <div class="bg-slate-50 p-6 md:p-10 rounded-[2rem] md:rounded-[3rem] border border-slate-200 shadow-inner flex flex-col items-center justify-center relative overflow-hidden group/total">
-             <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 md:mb-4 z-10">کۆی گشتی بە {{ activePair.secondary }} {{ activePair.secondary === 'USD' ? '(دۆلار)' : '(دینار)' }}</label>
-             <div class="flex items-baseline gap-2 md:gap-3 z-10">
-                <span class="text-4xl md:text-7xl font-black text-slate-900 tracking-tighter">{{ forms[tradeType].secondary_text || '0' }}</span>
+          <div class="bg-slate-50 p-6 md:p-8 rounded-[2rem] md:rounded-[3rem] border border-slate-200 shadow-inner flex flex-col items-center justify-center relative overflow-hidden group/total">
+             <label class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 z-10">کۆی گشتی بە {{ activePair.secondary }} {{ activePair.secondary === 'USD' ? '(دۆلار)' : '(دینار)' }}</label>
+             <div class="flex items-baseline gap-2 md:gap-3 z-10" dir="ltr">
+                <span class="text-4xl md:text-6xl font-mono font-black text-slate-900 tracking-tighter tabular-nums">{{ forms[tradeType].secondary_text || '0' }}</span>
                 <span class="text-lg md:text-xl font-black text-slate-600">{{ activePair.secondary }}</span>
              </div>
+
+             <!-- Beginner-Friendly Live Explanation Strip -->
+             <div class="mt-3 px-4 py-2 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-600 text-center z-10">
+                <span v-if="tradeType === 'buy'">
+                  📥 تۆ <strong class="text-emerald-700 font-mono" dir="ltr">{{ forms[tradeType].primary_text || '0' }} {{ activePair.primary }}</strong> وەردەگریت ← لە بەرامبەردا <strong class="text-slate-900 font-mono" dir="ltr">{{ forms[tradeType].secondary_text || '0' }} {{ activePair.secondary }}</strong> دەدەیت
+                </span>
+                <span v-else>
+                  📤 تۆ <strong class="text-rose-700 font-mono" dir="ltr">{{ forms[tradeType].primary_text || '0' }} {{ activePair.primary }}</strong> دەدەیت ← لە بەرامبەردا <strong class="text-slate-900 font-mono" dir="ltr">{{ forms[tradeType].secondary_text || '0' }} {{ activePair.secondary }}</strong> وەردەگریت
+                </span>
+                <div v-if="getFormulaHint(tradeType)" class="text-[10px] text-slate-400 font-mono mt-1" dir="ltr">
+                  {{ getFormulaHint(tradeType) }}
+                </div>
+             </div>
+
              <!-- Estimated Profit Indicator -->
-             <div v-if="forms[tradeType].profit != 0" class="mt-4 px-6 py-2 rounded-full text-[11px] font-black flex items-center gap-2 z-10 animate-pulse"
+             <div v-if="forms[tradeType].profit != 0" class="mt-3 px-6 py-2 rounded-full text-[11px] font-black flex items-center gap-2 z-10"
                 :class="forms[tradeType].profit > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                قازانجی مەزەندەکراو: {{ formatNum(forms[tradeType].profit) }} {{ activePair.secondary === 'USD' ? '$' : 'دینار' }}
+                جیاوازی لەگەڵ نرخی فەرمی: <span dir="ltr" class="font-mono">{{ forms[tradeType].profit > 0 ? '+' : '' }}{{ formatNum(forms[tradeType].profit) }} {{ activePair.secondary === 'USD' ? '$' : 'IQD' }}</span>
              </div>
           </div>
 
@@ -475,7 +494,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed, watch, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
 import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
@@ -518,24 +537,64 @@ function validateField(type, field) {
   errors.value[type][field] = (isNaN(val) || val <= 0)
 }
 
-function getSystemRateDisplay() {
-  const pRate = pairs.value.find(p => p.id === activePair.value.id)?.official_rate || 1
-  if (pRate <= 1 && activePair.value.primary !== 'IQD') return 'دیاری نەکراوە'
-  let multiplier = activePair.value.multiplier || 1
-  return formatWithCommas(pRate * (1/multiplier))
+function getSystemRate() {
+  const pairObj = pairs.value.find(p => p.id === activePair.value.id)
+  const pRate = Number(pairObj?.official_rate || 0)
+  if (!pRate || pRate <= 0) return 0
+  const multiplier = activePair.value.multiplier || 1
+  return pRate * (1 / multiplier)
 }
 
-function getSystemRate() {
-  const pRate = pairs.value.find(p => p.id === activePair.value.id)?.official_rate || 1
-  let multiplier = activePair.value.multiplier || 1
-  return pRate * (1/multiplier)
+function getSystemRateDisplay() {
+  const sysRate = getSystemRate()
+  if (!sysRate || sysRate <= 0) return 'دیاری نەکراوە'
+
+  if (activePair.value.primary === 'IQD') {
+    return `${formatWithCommas(Math.round(sysRate))} IQD / 100$`
+  }
+  if (activePair.value.secondary === 'USD') {
+    return `${formatWithCommas(sysRate.toFixed(2))} USD`
+  }
+  return `${formatWithCommas(Math.round(sysRate))} IQD`
+}
+
+function getFormulaHint(type) {
+  const f = forms.value[type]
+  const p = parseFloat((f.primary_text || '').replace(/,/g, '')) || 0
+  const r = parseFloat((f.rate_text || '').replace(/,/g, '')) || 0
+  if (r <= 0) return ''
+  const blockSize = Math.round(1 / (activePair.value.multiplier || 1))
+  if (activePair.value.primary === 'IQD') {
+    if (p <= 0) return `100 USD = ${formatWithCommas(Math.round(r))} IQD`
+    return `${formatWithCommas(p)} IQD ÷ (${formatWithCommas(r)} ÷ 100) = ${f.secondary_text || '0'} USD`
+  }
+  if (p <= 0) {
+    return `${formatWithCommas(blockSize)} ${activePair.value.primary} = ${formatWithCommas(activePair.value.secondary === 'USD' ? r.toFixed(2) : Math.round(r))} ${activePair.value.secondary}`
+  }
+  return `(${formatWithCommas(p)} ÷ ${formatWithCommas(blockSize)}) × ${formatWithCommas(r)} = ${f.secondary_text || '0'} ${activePair.value.secondary}`
+}
+
+function resetToOfficialRate(type) {
+  const sysRate = getSystemRate()
+  if (!sysRate || sysRate <= 0) return
+  if (activePair.value.primary === 'IQD') {
+    forms.value[type].rate_text = formatWithCommas(Math.round(sysRate))
+  } else if (activePair.value.secondary === 'USD') {
+    forms.value[type].rate_text = formatWithCommas(sysRate.toFixed(2))
+  } else {
+    forms.value[type].rate_text = formatWithCommas(Math.round(sysRate))
+    if (activePair.value.primary !== 'USD' && usdRate.value > 0) {
+      forms.value[type].rate_vs_usd = (sysRate / usdRate.value).toFixed(2)
+    }
+  }
+  calculate(type, 'rate')
 }
 
 function calculate(type, source) {
   const f = forms.value[type]
   const m = activePair.value.multiplier
-  const p = parseFloat(f.primary_text.replace(/,/g, '')) || 0
-  const r = parseFloat(f.rate_text.replace(/,/g, '')) || 0
+  const p = parseFloat((f.primary_text || '').replace(/,/g, '')) || 0
+  const r = parseFloat((f.rate_text || '').replace(/,/g, '')) || 0
   const sysR = getSystemRate()
 
   if (activePair.value.primary === 'IQD') {
@@ -545,32 +604,33 @@ function calculate(type, source) {
       f.secondary_text = formatWithCommas(calculatedSecondary.toFixed(2))
     }
 
-    // Profit calculation for IQD/USD pair (official_rate is already 1 USD in IQD, e.g., 1680)
     const sysUnitRate = pairs.value.find(pair => pair.primary === 'USD')?.official_rate || usdRate.value
-    const systemValueInSecondary = p / sysUnitRate
+    const systemValueInSecondary = sysUnitRate > 0 ? (p / sysUnitRate) : 0
     const transactionValueInSecondary = r > 0 ? (p / (r * 0.01)) : 0
 
-    if (type === 'buy') {
-      f.profit = Math.round(systemValueInSecondary - transactionValueInSecondary)
-    } else {
-      f.profit = Math.round(transactionValueInSecondary - systemValueInSecondary)
-    }
+    const diff = type === 'buy'
+      ? (systemValueInSecondary - transactionValueInSecondary)
+      : (transactionValueInSecondary - systemValueInSecondary)
+    f.profit = Number(diff.toFixed(2))
   } else {
-    // Standard currency pairs
+    const isSecondaryUsd = activePair.value.secondary === 'USD'
     if (source === 'primary' || source === 'rate') {
-      f.secondary_text = formatWithCommas(Math.round(p * m * r))
-      if (activePair.value.primary !== 'USD' && r > 0) {
+      const rawTotal = p * m * r
+      f.secondary_text = isSecondaryUsd
+        ? formatWithCommas(rawTotal.toFixed(2))
+        : formatWithCommas(Math.round(rawTotal))
+      if (!isSecondaryUsd && activePair.value.primary !== 'USD' && r > 0 && usdRate.value > 0) {
         f.rate_vs_usd = (r / usdRate.value).toFixed(2)
       }
     }
 
-    // Only calculate estimated profit if system rate is properly configured in DB
-    const pRate = pairs.value.find(pair => pair.id === activePair.value.id)?.official_rate || 1
-    if (pRate > 1) {
+    if (sysR > 0 && p > 0) {
       const systemValue = p * m * sysR
       const transactionValue = p * m * r
-      if (type === 'buy') f.profit = Math.round(systemValue - transactionValue)
-      else f.profit = Math.round(transactionValue - systemValue)
+      const diff = type === 'buy'
+        ? (systemValue - transactionValue)
+        : (transactionValue - systemValue)
+      f.profit = isSecondaryUsd ? Number(diff.toFixed(2)) : Math.round(diff)
     } else {
       f.profit = 0
     }
@@ -580,21 +640,20 @@ function calculate(type, source) {
 // Smart Cross-Rate Logic: Calculate IQD Rate from USD Rate
 function calculateFromUsd(type) {
   const f = forms.value[type]
-  const vsUsd = parseFloat(f.rate_vs_usd) || 0
-  if (vsUsd > 0) {
-    // Math: If 100 GBP = 125 USD, and 1 USD = 1500 IQD.
-    // Then 100 GBP = 125 * 1500 = 187,500 IQD.
-    // This perfectly matches the needed transaction rate.
+  const vsUsd = parseFloat((f.rate_vs_usd || '').toString().replace(/,/g, '')) || 0
+  if (vsUsd > 0 && usdRate.value > 0) {
     const finalRate = vsUsd * usdRate.value
-
     f.rate_text = formatWithCommas(Math.round(finalRate))
     calculate(type, 'rate')
   }
 }
 
 function formatWithCommas(n) {
-  if (!n) return ''
-  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+  if (n === null || n === undefined || n === '') return ''
+  const str = String(n)
+  const [intPart, decPart] = str.split('.')
+  const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt
 }
 
 async function fetchData() {
@@ -651,14 +710,15 @@ function updatePairs() {
     pairs.value = rawCurrencies.value.filter(c => c.code !== 'IQD').map(c => {
       let multiplier = 0.01 
       if (c.code === 'IRR') multiplier = 0.0000001 
+      const blockSize = Math.round(1 / multiplier)
       return {
         id: c.id, 
         primary: c.code, 
         secondary: 'IQD', 
         label: c.code,
-        official_rate: c.current_rate,
+        official_rate: Number(c.current_rate || 0),
         multiplier: multiplier,
-        rateLabel: `نرخی هەر ${1/multiplier} ${c.code} بە دینار`
+        rateLabel: `نرخی هەر ${formatWithCommas(blockSize)} ${c.code} بە دینار`
       }
     })
 
@@ -675,8 +735,8 @@ function updatePairs() {
     pairs.value = rawCurrencies.value.filter(c => c.code !== 'IQD' && c.code !== 'USD').map(c => {
       let multiplier = 0.01 
       if (c.code === 'IRR') multiplier = 0.0000001 
-      
-      let officialRateInUsd = c.current_rate / usdRate.value;
+      const blockSize = Math.round(1 / multiplier)
+      let officialRateInUsd = usdRate.value > 0 ? (Number(c.current_rate || 0) / usdRate.value) : 0
 
       return {
         id: c.id, 
@@ -685,7 +745,7 @@ function updatePairs() {
         label: c.code,
         official_rate: officialRateInUsd,
         multiplier: multiplier,
-        rateLabel: `نرخی هەر ${1/multiplier} ${c.code} بە دۆلار`
+        rateLabel: `نرخی هەر ${formatWithCommas(blockSize)} ${c.code} بە دۆلار`
       }
     })
   }
@@ -698,52 +758,50 @@ function updatePairs() {
 function selectPair(p) { 
   activePair.value = p 
   
-  // Reset amounts
+  // Reset amounts & profits
   forms.value.buy.primary_text = ''
   forms.value.sell.primary_text = ''
   forms.value.buy.secondary_text = ''
   forms.value.sell.secondary_text = ''
+  forms.value.buy.profit = 0
+  forms.value.sell.profit = 0
+
+  // Authoritative Single Source of Truth: ALWAYS pull exact live rate from ڕێکخستنی دراوەکان (DB)
+  const sysRate = getSystemRate()
 
   if (p.primary === 'IQD') {
     const standardRate = usdRate.value * 100
     forms.value.buy.rate_text = formatWithCommas(Math.round(standardRate))
     forms.value.sell.rate_text = formatWithCommas(Math.round(standardRate))
     forms.value.buy.rate_vs_usd = ''; forms.value.sell.rate_vs_usd = ''
-  } else if (p.primary === 'USD') {
-    const sysRate = getSystemRate()
-    forms.value.buy.rate_text = formatWithCommas(Math.max(0, Math.round(sysRate - 500)))
-    forms.value.sell.rate_text = formatWithCommas(Math.round(sysRate + 500))
+  } else if (p.secondary === 'USD') {
+    if (sysRate > 0) {
+      const formatted = formatWithCommas(sysRate.toFixed(2))
+      forms.value.buy.rate_text = formatted
+      forms.value.sell.rate_text = formatted
+    } else {
+      forms.value.buy.rate_text = ''
+      forms.value.sell.rate_text = ''
+    }
     forms.value.buy.rate_vs_usd = ''; forms.value.sell.rate_vs_usd = ''
   } else {
-    // For all other currencies (GBP, EUR, TRY, IRR)
-    if (baseCurrency.value === 'USD') {
-      const sysRate = getSystemRate()
-      
-      // Prevent negative or weird rates when the official rate is missing (defaults to 1)
-      if (sysRate < 1) {
-         forms.value.buy.rate_text = ''
-         forms.value.sell.rate_text = ''
+    // Base IQD pairs (USD/IQD, GBP/IQD, EUR/IQD, TRY/IQD, IRR/IQD)
+    if (sysRate > 0) {
+      const formatted = formatWithCommas(Math.round(sysRate))
+      forms.value.buy.rate_text = formatted
+      forms.value.sell.rate_text = formatted
+      if (p.primary !== 'USD' && usdRate.value > 0) {
+        const vsUsd = (sysRate / usdRate.value).toFixed(2)
+        forms.value.buy.rate_vs_usd = vsUsd
+        forms.value.sell.rate_vs_usd = vsUsd
       } else {
-         // Auto-populate based on system rate (e.g., +/- 0.5 for small margins)
-         // For Toman, margin might need to be slightly different, but 0.5 is safe as a starting point.
-         forms.value.buy.rate_text = formatWithCommas(Math.max(0, (sysRate - 0.5)).toFixed(2))
-         forms.value.sell.rate_text = formatWithCommas((sysRate + 0.5).toFixed(2))
+        forms.value.buy.rate_vs_usd = ''
+        forms.value.sell.rate_vs_usd = ''
       }
-      forms.value.buy.rate_vs_usd = ''; forms.value.sell.rate_vs_usd = ''
     } else {
-      // Base IQD Logic
-      if (liveRates.value[p.primary]) {
-        const usdPerOneUnit = 1 / liveRates.value[p.primary]
-        const vsUsdAmount = usdPerOneUnit * (1 / p.multiplier)
-        forms.value.buy.rate_vs_usd = vsUsdAmount.toFixed(2)
-        forms.value.sell.rate_vs_usd = vsUsdAmount.toFixed(2)
-        calculateFromUsd('buy')
-        calculateFromUsd('sell')
-      } else {
-        forms.value.buy.rate_text = ''
-        forms.value.sell.rate_text = ''
-        forms.value.buy.rate_vs_usd = ''; forms.value.sell.rate_vs_usd = ''
-      }
+      forms.value.buy.rate_text = ''
+      forms.value.sell.rate_text = ''
+      forms.value.buy.rate_vs_usd = ''; forms.value.sell.rate_vs_usd = ''
     }
   }
 }
@@ -906,7 +964,16 @@ async function executePrint(mode) {
 const formatNum = (n) => new Intl.NumberFormat().format(n || 0)
 const formatFullTime = (d) => new Date(d).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' })
 
-onMounted(fetchData)
+const handleGlobalFxUpdate = () => { fetchData() }
+
+onMounted(() => {
+  fetchData()
+  window.addEventListener('fx-rates-updated', handleGlobalFxUpdate)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('fx-rates-updated', handleGlobalFxUpdate)
+})
 </script>
 
 <style scoped>
