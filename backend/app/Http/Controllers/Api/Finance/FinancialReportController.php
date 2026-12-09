@@ -56,15 +56,9 @@ class FinancialReportController extends Controller
         foreach ($data as $entry) {
             if (!$entry->account) continue; // Skip orphaned entries
             
-            $code = $entry->account->code;
-            $category = 'other';
+            $category = $entry->account->iuasGroup();
 
-            if (str_starts_with($code, '1') || $entry->account->type === 'vault') $category = 'assets';
-            elseif (str_starts_with($code, '2') || $entry->account->type === 'equity') $category = 'liabilities';
-            elseif (str_starts_with($code, '3') || $entry->account->type === 'expense') $category = 'expenses';
-            elseif (str_starts_with($code, '4') || $entry->account->type === 'revenue') $category = 'revenues';
-
-            if ($category !== 'other') {
+            if (isset($report[$category])) {
                 $report[$category][] = $entry;
                 
                 // Aggregate Summary

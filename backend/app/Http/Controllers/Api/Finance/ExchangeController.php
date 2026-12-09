@@ -338,13 +338,13 @@ class ExchangeController extends Controller
         $startDate = $request->input('start_date', now()->format('Y-m-d'));
         $endDate = $request->input('end_date', now()->format('Y-m-d'));
 
-        // 1. Profit from Revenue Accounts (484/4xx) and Loss from Expense Accounts (384/3xx)
+        // 1. Profit from authoritative Revenue (IUAS 4xx) & Expense FX Loss (384) accounts
         $profitByCurrency = \App\Models\JournalEntry::whereBetween('date', [$startDate, $endDate])
             ->whereHas('account', function ($q) {
-                $q->where('code', '484')
-                  ->orWhere('code', '384')
-                  ->orWhere('code', 'LIKE', '4%')
-                  ->orWhere('type', 'revenue');
+                $q->iuasGroup('revenues')
+                  ->orWhere(function ($loss) {
+                      $loss->where('type', 'expense')->where('code', '384');
+                  });
             })
             ->select('currency_id', DB::raw('SUM(credit - debit) as total_profit'))
             ->groupBy('currency_id')

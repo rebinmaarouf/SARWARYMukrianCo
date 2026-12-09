@@ -21,11 +21,11 @@ class DashboardController extends Controller
         $period = $request->input('period', '7d'); // 7d, 30d, 1y
         $latestRate = ExchangeRateService::getUsdRate();
         
-        // 1. Core Financial Aggregates (Valued in IQD)
-        // Revenue (IUAS Code 4)
-        $revenueIQD = $this->calculateSumByCode('4%');
-        // Expenses (IUAS Code 3 and 5)
-        $expenseIQD = $this->calculateSumByCode(['3%', '5%']);
+        // 1. Core Financial Aggregates (Valued in IQD) using authoritative Account::iuasGroup()
+        // Revenue (type = 'revenue' / IUAS Group 4)
+        $revenueIQD = $this->calculateSumByGroup('revenues');
+        // Expenses (type = 'expense' / IUAS Group 3 & 5) — never misclassifies client accounts like 5555
+        $expenseIQD = $this->calculateSumByGroup('expenses');
         $netProfitIQD = $revenueIQD - $expenseIQD;
 
         // 2. Real-time Vault Monitor (Branch-Aware)
@@ -52,33 +52,21 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function calculateSumByCode($codePatterns)
+    private function calculateSumByGroup(string $group)
     {
-        if (!is_array($codePatterns)) $codePatterns = [$codePatterns];
+        $entries = JournalEntry::whereHas('account', function ($q) use ($group) {
+            $q->iuasGroup($group);
+        })->with('currency')->get();
 
-        $query = JournalEntry::whereHas('account', function($q) use ($codePatterns) {
-            $q->where(function($sub) use ($codePatterns) {
-                foreach($codePatterns as $pattern) {
-                    $sub->orWhere('code', 'LIKE', $pattern);
-                }
-            });
-        });
-
-        $entries = $query->with('currency')->get();
-
-        return $entries->reduce(function($acc, $entry) {
-            $code = $entry->account->code;
-            
+        return $entries->reduce(function ($acc, $entry) use ($group) {
             // In IUAS:
-            // Revenue (4): Balance = Credit - Debit
-            // Expense (3/5): Balance = Debit - Credit
-            if (str_starts_with($code, '4')) {
-                $net = $entry->credit - $entry->debit;
-            } else {
-                $net = $entry->debit - $entry->credit;
-            }
+            // Revenues: Credit - Debit
+            // Expenses: Debit - Credit
+            $net = ($group === 'revenues')
+                ? ($entry->credit - $entry->debit)
+                : ($entry->debit - $entry->credit);
 
-            $rate = $entry->rate_at_time ?? 1.0;
+            $rate = ($entry->rate_at_time && $entry->rate_at_time > 0) ? (float) $entry->rate_at_time : 1.0;
             return $acc + ($net * $rate);
         }, 0);
     }
@@ -96,12 +84,10 @@ class DashboardController extends Controller
             $endDate = $period === '1y' ? $date->endOfMonth()->toDateString() : $date->toDateString();
 
             $revQuery = JournalEntry::whereBetween('date', [$startDate, $endDate])
-                ->whereHas('account', function($q) { $q->where('code', 'LIKE', '4%'); });
+                ->whereHas('account', function ($q) { $q->iuasGroup('revenues'); });
 
             $expQuery = JournalEntry::whereBetween('date', [$startDate, $endDate])
-                ->whereHas('account', function($q) { 
-                    $q->where('code', 'LIKE', '3%')->orWhere('code', 'LIKE', '5%'); 
-                });
+                ->whereHas('account', function ($q) { $q->iuasGroup('expenses'); });
 
             $revenue = $revQuery->sum(DB::raw('(credit - debit) * COALESCE(NULLIF(rate_at_time, 0), 1)'));
             $expense = $expQuery->sum(DB::raw('(debit - credit) * COALESCE(NULLIF(rate_at_time, 0), 1)'));

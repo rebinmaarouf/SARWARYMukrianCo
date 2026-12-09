@@ -55,14 +55,12 @@ class TransferController extends Controller
             $commissionAmount2 = $request->input('commission_amount_2', 0) ?: 0;
             $commissionCurrency2Id = $request->input('commission_currency_2_id', $validated['currency_id']);
             
-            // Commission Revenue Account (IUAS 4x) scoped strictly to the active user's branch
+            // Commission Revenue Account (IUAS 401 preferred, strictly revenue type) scoped to active branch
             $userBranchId = auth()->user()?->branch_id ?? 1;
             $commissionAccount = \App\Models\Account::withoutGlobalScopes()
                 ->where('branch_id', $userBranchId)
-                ->where(function($q) {
-                    $q->where('type', 'revenue')
-                      ->orWhere('code', 'LIKE', '4%');
-                })
+                ->iuasGroup('revenues')
+                ->orderByRaw("CASE WHEN code = '401' THEN 0 ELSE 1 END")
                 ->first();
             $commissionAccountId = $commissionAccount ? $commissionAccount->id : 7; 
 

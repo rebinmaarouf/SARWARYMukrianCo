@@ -31,17 +31,17 @@ class AuditReportController extends Controller
         // Get authoritative live official market rate for USD across all branches
         $latestRate = \App\Services\ExchangeRateService::getUsdRate();
 
-        // 1. Assets (Group 1 + Vaults)
-        $assets = $this->getAggregatesByGroup('1%', $fromDate, $toDate, $branchId);
+        // 1. Assets (Vaults, Clients/Receivables & IUAS Group 1)
+        $assets = $this->getAggregatesByGroup('assets', $fromDate, $toDate, $branchId);
 
-        // 2. Liabilities & Equity (Group 2)
-        $liabilities = $this->getAggregatesByGroup('2%', $fromDate, $toDate, $branchId);
+        // 2. Liabilities & Equity (Equity/Liabilities & IUAS Group 2)
+        $liabilities = $this->getAggregatesByGroup('liabilities', $fromDate, $toDate, $branchId);
 
-        // 3. Revenues (Group 4)
-        $revenues = $this->getAggregatesByGroup('4%', $fromDate, $toDate, $branchId);
+        // 3. Revenues (type = 'revenue' & IUAS Group 4)
+        $revenues = $this->getAggregatesByGroup('revenues', $fromDate, $toDate, $branchId);
 
-        // 4. Expenses (Group 3 & 5)
-        $expenses = $this->getAggregatesByGroup(['3%', '5%'], $fromDate, $toDate, $branchId);
+        // 4. Expenses (type = 'expense' & IUAS Group 3/5)
+        $expenses = $this->getAggregatesByGroup('expenses', $fromDate, $toDate, $branchId);
 
         // 5. Detailed Vault Status (Filtering by branch if requested)
         $vaultQuery = DB::table('account_summaries')
@@ -132,21 +132,9 @@ class AuditReportController extends Controller
         ]);
     }
 
-    private function getAggregatesByGroup($patterns, $from, $to, $branchId = null)
+    private function getAggregatesByGroup(string $group, $from, $to, $branchId = null)
     {
-        if (!is_array($patterns)) $patterns = [$patterns];
-
-        $accountQuery = Account::withoutGlobalScopes()->where(function($q) use ($patterns) {
-            $q->where(function($sub) use ($patterns) {
-                foreach($patterns as $p) {
-                    $sub->orWhere('code', 'LIKE', $p);
-                }
-            });
-
-            if (in_array('1%', $patterns)) {
-                $q->orWhere('type', 'vault');
-            }
-        });
+        $accountQuery = Account::withoutGlobalScopes()->iuasGroup($group);
 
         if ($branchId && $branchId !== 'all') {
             $accountQuery->where('branch_id', $branchId);
@@ -158,9 +146,9 @@ class AuditReportController extends Controller
         $details = [];
 
         foreach ($accounts as $account) {
-            // For Groups 1 & 2 (Balance Sheet): We look at the cumulative balance up to $to
-            // For Groups 3 & 4 (P&L): We look at activity BETWEEN $from and $to
-            $isPL = str_starts_with($account->code, '3') || str_starts_with($account->code, '4') || str_starts_with($account->code, '5');
+            // Balance Sheet groups (assets/liabilities): cumulative up to $to
+            // P&L groups (revenues/expenses): period activity BETWEEN $from and $to
+            $isPL = $account->isProfitAndLoss();
 
             $query = DB::table('journal_entries')
                 ->where('account_id', $account->id)
@@ -188,9 +176,8 @@ class AuditReportController extends Controller
                 $rate = $currencyModel ? $currencyModel->current_rate : 1.0;
                 $currencyCode = $currencyModel ? $currencyModel->code : '???';
 
-                $code = $account->code;
-                // Standard IUAS Balance Calculation
-                if (str_starts_with($code, '1') || str_starts_with($code, '3') || str_starts_with($code, '5') || $account->type === 'vault') {
+                // Standard IUAS Balance Calculation based on authoritative account type
+                if ($account->isDebitNormal()) {
                     $balance = $e->total_debit - $e->total_credit;
                     $balance_iqd = $isPL ? (float)$e->total_base : ($balance * $rate);
                 } else {

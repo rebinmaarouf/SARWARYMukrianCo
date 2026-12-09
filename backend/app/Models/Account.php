@@ -61,6 +61,95 @@ class Account extends Model
     }
 
     /**
+     * Authoritative IUAS (Iraqi Unified Accounting System) group classification.
+     *
+     * Priority 1: Explicit account `type` ALWAYS wins (prevents a client with code "5555"
+     * or "4444" from ever being misclassified as an Expense or Revenue).
+     * Priority 2: Code-prefix fallback ONLY for untyped/general accounts (excluding 9999 bridging).
+     *
+     * @return string One of: 'assets', 'liabilities', 'revenues', 'expenses', 'bridging', 'other'
+     */
+    public function iuasGroup(): string
+    {
+        $type = strtolower((string) ($this->type ?? ''));
+        $code = (string) ($this->code ?? '');
+
+        if ($code === '9999') {
+            return 'bridging';
+        }
+
+        if ($type === 'revenue') return 'revenues';
+        if ($type === 'expense') return 'expenses';
+        if (in_array($type, ['vault', 'client', 'customer', 'asset', 'receivable'], true)) return 'assets';
+        if (in_array($type, ['equity', 'liability', 'payable'], true)) return 'liabilities';
+
+        // Fallback strictly for 'general' / legacy untyped accounts
+        if (str_starts_with($code, '4')) return 'revenues';
+        if (str_starts_with($code, '3') || str_starts_with($code, '5')) return 'expenses';
+        if (str_starts_with($code, '2')) return 'liabilities';
+        if (str_starts_with($code, '1')) return 'assets';
+
+        return 'other';
+    }
+
+    public function isProfitAndLoss(): bool
+    {
+        return in_array($this->iuasGroup(), ['revenues', 'expenses'], true);
+    }
+
+    public function isDebitNormal(): bool
+    {
+        return in_array($this->iuasGroup(), ['assets', 'expenses'], true);
+    }
+
+    /**
+     * Scope: Filter accounts by authoritative IUAS group ('assets' | 'liabilities' | 'revenues' | 'expenses').
+     */
+    public function scopeIuasGroup($query, string $group)
+    {
+        $code = 'accounts.code';
+        $type = 'accounts.type';
+
+        return match ($group) {
+            'revenues' => $query->where(function ($q) use ($code, $type) {
+                $q->where($type, 'revenue')
+                  ->orWhere(function ($fallback) use ($code, $type) {
+                      $fallback->where(function ($t) use ($type) {
+                          $t->whereNull($type)->orWhere($type, '')->orWhere($type, 'general');
+                      })->where($code, '!=', '9999')->where($code, 'LIKE', '4%');
+                  });
+            }),
+            'expenses' => $query->where(function ($q) use ($code, $type) {
+                $q->where($type, 'expense')
+                  ->orWhere(function ($fallback) use ($code, $type) {
+                      $fallback->where(function ($t) use ($type) {
+                          $t->whereNull($type)->orWhere($type, '')->orWhere($type, 'general');
+                      })->where($code, '!=', '9999')->where(function ($c) use ($code) {
+                          $c->where($code, 'LIKE', '3%')->orWhere($code, 'LIKE', '5%');
+                      });
+                  });
+            }),
+            'assets' => $query->where(function ($q) use ($code, $type) {
+                $q->whereIn($type, ['vault', 'client', 'customer', 'asset', 'receivable'])
+                  ->orWhere(function ($fallback) use ($code, $type) {
+                      $fallback->where(function ($t) use ($type) {
+                          $t->whereNull($type)->orWhere($type, '')->orWhere($type, 'general');
+                      })->where($code, '!=', '9999')->where($code, 'LIKE', '1%');
+                  });
+            }),
+            'liabilities' => $query->where(function ($q) use ($code, $type) {
+                $q->whereIn($type, ['equity', 'liability', 'payable'])
+                  ->orWhere(function ($fallback) use ($code, $type) {
+                      $fallback->where(function ($t) use ($type) {
+                          $t->whereNull($type)->orWhere($type, '')->orWhere($type, 'general');
+                      })->where($code, '!=', '9999')->where($code, 'LIKE', '2%');
+                  });
+            }),
+            default => $query->whereRaw('1 = 0'),
+        };
+    }
+
+    /**
      * Scope: Search by code or name (ultra-fast lookup).
      */
     public function scopeSearch($query, $term)
