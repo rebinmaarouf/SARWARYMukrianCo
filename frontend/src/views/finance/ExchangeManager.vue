@@ -11,7 +11,7 @@
       <div class="flex items-center gap-4 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
          <div class="text-right">
             <span class="text-[9px] font-black text-slate-500 uppercase block">نرخی فەرمی دۆلار (سیستم)</span>
-            <span class="text-xl font-black text-emerald-600">100 USD = {{ formatNum(usdRate) }} <span class="text-xs text-slate-600">IQD</span></span>
+            <span class="text-xl font-black text-emerald-600">100 USD = {{ formatNum(Math.round(usdRate * 100)) }} <span class="text-xs text-slate-600">IQD</span></span>
          </div>
          <div class="w-px h-10 bg-slate-200"></div>
          <button @click="fetchData" class="p-2 hover:bg-slate-100 rounded-xl transition-all text-slate-600 hover:text-slate-900">
@@ -544,9 +544,8 @@ function calculate(type, source) {
       f.secondary_text = formatWithCommas(calculatedSecondary.toFixed(2))
     }
 
-    // Profit calculation for IQD/USD pair
-    const usdPairRate = pairs.value.find(pair => pair.primary === 'USD')?.official_rate || usdRate.value
-    const sysUnitRate = usdPairRate * 0.01 // e.g., 1500
+    // Profit calculation for IQD/USD pair (official_rate is already 1 USD in IQD, e.g., 1680)
+    const sysUnitRate = pairs.value.find(pair => pair.primary === 'USD')?.official_rate || usdRate.value
     const systemValueInSecondary = p / sysUnitRate
     const transactionValueInSecondary = r > 0 ? (p / (r * 0.01)) : 0
 

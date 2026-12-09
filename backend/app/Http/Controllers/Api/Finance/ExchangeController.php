@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Models\Account;
 use App\Models\Currency;
+use App\Services\ExchangeRateService;
 use App\Services\JournalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,7 +50,7 @@ class ExchangeController extends Controller
         $runningQty = 0.0;
         $runningCost = 0.0;
         $currentWac = 0.0;
-        $usdRate = Currency::where('code', 'USD')->first()?->current_rate ?: 1500;
+        $usdRate = ExchangeRateService::getUsdRate();
 
         foreach ($txs as $tx) {
             if ($tx->type === 'buy') {
@@ -130,14 +131,14 @@ class ExchangeController extends Controller
                         $wacInIqd = $this->getMovingAverageCost($request->primary_currency);
                         if ($wacInIqd <= 0) {
                             $primaryCurrModel = Currency::where('code', $request->primary_currency)->first();
-                            $wacInIqd = $primaryCurrModel ? $primaryCurrModel->current_rate : 1500;
+                            $wacInIqd = $primaryCurrModel ? $primaryCurrModel->current_rate : ExchangeRateService::getUsdRate();
                         }
                         $costInIqd = $request->primary_amount * $wacInIqd;
                         
                         $revenueInSecondary = $request->secondary_amount;
                         $revenueInIqd = $revenueInSecondary;
                         
-                        $usdRate = Currency::where('code', 'USD')->first()?->current_rate ?: 1500;
+                        $usdRate = ExchangeRateService::getUsdRate();
                         if ($request->secondary_currency === 'USD') {
                             $revenueInIqd = $revenueInSecondary * $usdRate;
                         }
@@ -274,7 +275,7 @@ class ExchangeController extends Controller
                     
                     // If we paid in USD, translate the unit rate to IQD equivalent for ledger
                     if ($request->secondary_currency === 'USD') {
-                        $usdRate = Currency::where('code', 'USD')->first()?->current_rate ?: 1500;
+                        $usdRate = ExchangeRateService::getUsdRate();
                         $systemRateForPrimary = $systemRateForPrimary * $usdRate;
                     }
                 } else { // sell

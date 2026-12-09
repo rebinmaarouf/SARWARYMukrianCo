@@ -91,19 +91,22 @@ class FinancialReportController extends Controller
      */
     public function getVaultLiquidity()
     {
+        $usdRate = \App\Services\ExchangeRateService::getUsdRate();
+        $minIqdThreshold = 10000 * $usdRate;
+
         $vaults = Account::where('type', 'vault')
             ->with('summaries.currency')
             ->get()
-            ->map(function($vault) {
+            ->map(function($vault) use ($minIqdThreshold) {
                 return [
                     'id' => $vault->id,
                     'name' => $vault->name,
                     'code' => $vault->code,
-                    'liquidity' => $vault->summaries->map(function($s) {
+                    'liquidity' => $vault->summaries->map(function($s) use ($minIqdThreshold) {
                         $isLow = false;
-                        // Alert Logic: e.g., < 10,000 USD or < 15,000,000 IQD
+                        // Dynamic Alert Logic: < 10,000 USD or equivalent IQD at live official USD rate
                         if ($s->currency->code === 'USD' && $s->balance < 10000) $isLow = true;
-                        if ($s->currency->code === 'IQD' && $s->balance < 15000000) $isLow = true;
+                        if ($s->currency->code === 'IQD' && $s->balance < $minIqdThreshold) $isLow = true;
 
                         return [
                             'currency' => $s->currency->code,

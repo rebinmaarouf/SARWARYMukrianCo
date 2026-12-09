@@ -28,8 +28,8 @@ class AuditReportController extends Controller
             $branchId = $request->input('branch_id'); // null or 'all' for consolidated
         }
         
-        // Get latest market rate for USD (Currency ID 2)
-        $latestRate = DB::table('exchange_rates')->where('currency_id', 2)->latest()->value('rate') ?? 1500;
+        // Get authoritative live official market rate for USD across all branches
+        $latestRate = \App\Services\ExchangeRateService::getUsdRate();
 
         // 1. Assets (Group 1 + Vaults)
         $assets = $this->getAggregatesByGroup('1%', $fromDate, $toDate, $branchId);

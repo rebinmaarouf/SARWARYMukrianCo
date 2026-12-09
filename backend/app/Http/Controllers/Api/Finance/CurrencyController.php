@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
+use App\Services\ExchangeRateService;
 use Illuminate\Http\Request;
 
 class CurrencyController extends Controller
@@ -66,26 +67,48 @@ class CurrencyController extends Controller
         $currency = Currency::where('code', $validated['to'])->firstOrFail();
 
         if ($currency->is_base) {
-            // If they are updating the base currency (IQD), they are updating the price of 1 USD in IQD.
-            $usd = Currency::where('code', 'USD')->first();
-            if ($usd) {
-                \App\Models\ExchangeRate::updateOrCreate(
-                    ['currency_id' => $usd->id, 'date' => now()->format('Y-m-d')],
-                    ['rate' => $validated['rate']]
-                );
-                $currency = $usd;
-            }
+            $usd = Currency::where('code', 'USD')->firstOrFail();
+            $unitRate = ExchangeRateService::normalizeUsdUnitRate((float) $validated['rate']);
+            $currency = ExchangeRateService::setRate($usd, $unitRate);
         } else {
-            // Update rate for non-base currencies (GBP, EUR, TRY, IRR, etc.)
-            \App\Models\ExchangeRate::updateOrCreate(
-                ['currency_id' => $currency->id, 'date' => now()->format('Y-m-d')],
-                ['rate' => $validated['rate']]
-            );
+            $unitRate = (float) $validated['rate'];
+            if ($currency->code === 'USD') {
+                $unitRate = ExchangeRateService::normalizeUsdUnitRate($unitRate);
+            }
+            $currency = ExchangeRateService::setRate($currency, $unitRate);
         }
 
         return response()->json([
-            'message' => 'Exchange rate updated successfully',
-            'currency' => $currency->fresh()
+            'message' => 'نرخی ئاڵوگۆڕ بە سەرکەوتوویی نوێکرایەوە',
+            'currency' => $currency,
+            'usd_rate' => ExchangeRateService::getUsdRate(),
+        ]);
+    }
+
+    /**
+     * Global FX Master Anchor Sync:
+     * Set the master USD/IQD rate (accepts 100 USD rate like 168000 or 1 USD rate like 1680)
+     * and optionally auto-update GBP, EUR, TRY, IRR across all branches & reports in one atomic call.
+     */
+    public function syncAnchor(Request $request)
+    {
+        $validated = $request->validate([
+            'usd_rate' => 'required|numeric|min:1',
+            'cross_rates' => 'nullable|array',
+            'cross_rates.*' => 'numeric|min:0.0000001',
+            'custom_rates' => 'nullable|array',
+            'custom_rates.*' => 'numeric|min:0.0000001',
+        ]);
+
+        $result = ExchangeRateService::syncFromUsdAnchor(
+            (float) $validated['usd_rate'],
+            $validated['cross_rates'] ?? [],
+            $validated['custom_rates'] ?? []
+        );
+
+        return response()->json([
+            'message' => 'نرخی ناوەندی دۆلار و سەرجەم دراوەکان بۆ هەموو لقەکان نوێکرانەوە',
+            ...$result,
         ]);
     }
 

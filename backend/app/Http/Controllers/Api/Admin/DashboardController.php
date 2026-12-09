@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\Currency;
+use App\Services\ExchangeRateService;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ class DashboardController extends Controller
     public function getStats(Request $request)
     {
         $period = $request->input('period', '7d'); // 7d, 30d, 1y
-        $latestRate = DB::table('exchange_rates')->where('currency_id', 2)->latest()->value('rate') ?? 1500;
+        $latestRate = ExchangeRateService::getUsdRate();
         
         // 1. Core Financial Aggregates (Valued in IQD)
         // Revenue (IUAS Code 4)
@@ -102,8 +103,8 @@ class DashboardController extends Controller
                     $q->where('code', 'LIKE', '3%')->orWhere('code', 'LIKE', '5%'); 
                 });
 
-            $revenue = $revQuery->sum(DB::raw('credit - debit'));
-            $expense = $expQuery->sum(DB::raw('debit - credit'));
+            $revenue = $revQuery->sum(DB::raw('(credit - debit) * COALESCE(NULLIF(rate_at_time, 0), 1)'));
+            $expense = $expQuery->sum(DB::raw('(debit - credit) * COALESCE(NULLIF(rate_at_time, 0), 1)'));
 
             $data[] = [
                 'label' => $date->format($format),

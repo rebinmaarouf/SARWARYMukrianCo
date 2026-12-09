@@ -136,7 +136,17 @@
                 
                 <div class="h-6 w-px bg-slate-200 mx-1"></div>
 
-                <!-- Global Branch Switcher (Dynamic based on authorized branches) -->
+                 <!-- Global Master USD Anchor Live Pill -->
+                 <button @click="openQuickRateModal" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/20 rounded-xl transition-all group shadow-xs" title="گۆڕینی نرخی ناوەندیی ١٠٠ دۆلار بۆ هەموو سیستەم">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="flex flex-col items-start text-right">
+                       <span class="text-[8px] font-black text-emerald-700 dark:text-emerald-400 uppercase leading-none mb-0.5">نرخی ١٠٠ دۆلار</span>
+                       <span class="text-xs font-mono font-black text-slate-900 dark:text-white">{{ formatHeaderNum(Math.round(usdAnchorRate * 100)) }} <span class="text-[9px] text-emerald-700 dark:text-emerald-400">IQD</span></span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                 </button>
+
+                 <!-- Global Branch Switcher (Dynamic based on authorized branches) -->
                 <div v-if="branches && branches.length > 1" class="relative group/branch hidden lg:block">
                    <button class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-white/10 shadow-sm rounded-xl transition-all group">
                       <span class="inline-block w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse shadow-[0_0_8px_#3b82f6]"></span>
@@ -236,6 +246,35 @@
 
        <!-- Subtle Background Bloom -->
        <div class="fixed bottom-0 right-0 w-[50vw] h-[50vh] bg-emerald-500/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
+
+       <!-- Quick Master USD Anchor Modal -->
+       <div v-if="showQuickRateModal" @click.self="showQuickRateModal = false" class="fixed inset-0 z-[200] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4" dir="rtl">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-[2.5rem] w-full max-w-md p-8 shadow-2xl space-y-6">
+             <div class="flex items-center justify-between">
+                <div>
+                   <span class="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Global FX Anchor</span>
+                   <h3 class="text-xl font-black text-slate-900 dark:text-white">نوێکردنەوەی نرخی ١٠٠ دۆلار</h3>
+                </div>
+                <button @click="showQuickRateModal = false" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center">✕</button>
+             </div>
+
+             <div class="space-y-4">
+                <div class="relative">
+                   <span class="absolute right-4 top-2 text-[10px] font-black text-slate-500">نرخی ١٠٠ دۆلار بە دینار (بۆ نموونە: 168000)</span>
+                   <input v-model="quickUsd100Input" type="number" step="50" dir="ltr" class="w-full bg-slate-50 dark:bg-slate-800 border-2 border-emerald-500/40 focus:border-emerald-500 rounded-2xl pt-7 pb-3 px-4 text-center font-mono font-black text-3xl text-slate-900 dark:text-white outline-none" />
+                </div>
+
+                <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-white/5 cursor-pointer">
+                   <input type="checkbox" v-model="quickAutoSyncOthers" class="w-5 h-5 rounded text-emerald-600 cursor-pointer" />
+                   <span class="text-xs font-bold text-slate-700 dark:text-slate-300">نوێکردنەوەی خۆکاری GBP، EUR، TRY بە بۆرسەی جیهانی</span>
+                </label>
+
+                <button @click="saveQuickUsdAnchor" :disabled="savingQuickRate" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-lg shadow-emerald-600/20 active:scale-95 transition-all disabled:opacity-50">
+                   {{ savingQuickRate ? 'خەریکی نوێکردنەوەیە...' : 'جێگیرکردن بۆ هەموو لقەکان' }}
+                </button>
+             </div>
+          </div>
+       </div>
     </main>
   </div>
 </template>
@@ -281,6 +320,57 @@ const initializeTheme = () => {
 
 const branches = ref([])
 const currentBranch = ref(null)
+
+// Global Master USD Anchor State
+const usdAnchorRate = ref(1500)
+const showQuickRateModal = ref(false)
+const quickUsd100Input = ref(168000)
+const quickAutoSyncOthers = ref(true)
+const savingQuickRate = ref(false)
+
+const formatHeaderNum = (val) => new Intl.NumberFormat().format(val || 0)
+
+const openQuickRateModal = () => {
+  quickUsd100Input.value = Math.round((usdAnchorRate.value || 1500) * 100)
+  showQuickRateModal.value = true
+}
+
+const handleExternalFxUpdate = (event) => {
+  if (event?.detail?.usdRate) {
+    usdAnchorRate.value = event.detail.usdRate
+  }
+}
+
+const saveQuickUsdAnchor = async () => {
+  const val = parseFloat(quickUsd100Input.value)
+  if (!val || val <= 0) return
+  savingQuickRate.value = true
+  try {
+    const crossPayload = {}
+    if (quickAutoSyncOthers.value) {
+      try {
+        const res = await fetch('https://api.exchangerate-api.com/v4/latest/USD')
+        if (res.ok) {
+          const json = await res.json()
+          for (const code of ['GBP', 'EUR', 'TRY']) {
+            if (json?.rates?.[code]) crossPayload[code] = json.rates[code]
+          }
+        }
+      } catch (e) { /* continue with USD only */ }
+    }
+    const { data } = await axios.post('/currencies/sync-anchor', {
+      usd_rate: val,
+      cross_rates: crossPayload,
+    })
+    usdAnchorRate.value = data.usd_unit_rate
+    showQuickRateModal.value = false
+    window.location.reload()
+  } catch (e) {
+    console.error('Quick USD update failed:', e)
+  } finally {
+    savingQuickRate.value = false
+  }
+}
 
 // Pusher & Notification States
 const notifications = ref([])
@@ -336,10 +426,16 @@ const logout = async () => {
 onMounted(async () => {
   initializeTheme()
   window.addEventListener('click', closeNotificationDropdown)
+  window.addEventListener('fx-rates-updated', handleExternalFxUpdate)
   try { 
     await auth.fetchProfile()
     await fetchBranches()
-    await axios.get('/currencies') 
+    const curRes = await axios.get('/currencies')
+    const curList = curRes.data?.data || curRes.data || []
+    const usdItem = curList.find(c => c.code === 'USD')
+    if (usdItem?.current_rate) {
+      usdAnchorRate.value = usdItem.current_rate
+    }
 
     // Initialize Pusher Real-Time listeners dynamically
     const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY || '5f3f1b0d2a7426fbc85b'
@@ -385,6 +481,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('click', closeNotificationDropdown)
+  window.removeEventListener('fx-rates-updated', handleExternalFxUpdate)
   if (pusherInstance) {
     pusherInstance.disconnect()
   }

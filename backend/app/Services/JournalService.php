@@ -44,11 +44,10 @@ class JournalService
             $currency = Currency::find($currencyId);
             if ($currency && $currency->is_base) {
                 $rate = 1.0;
+            } elseif ($currency) {
+                $rate = ExchangeRateService::getRateForCurrency($currency, $date);
             } else {
-                $rate = ExchangeRate::where('currency_id', $currencyId)
-                    ->where('date', '<=', $date)
-                    ->latest('date')
-                    ->value('rate') ?? ($currency->exchange_rate ?? 1.0);
+                $rate = 1.0;
             }
         }
 

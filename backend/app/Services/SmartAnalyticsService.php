@@ -159,6 +159,11 @@ class SmartAnalyticsService
         ->orderBy('transactions.created_at', 'desc')
         ->get();
 
+        $officialUsdRate = ExchangeRateService::getUsdRate();
+        $minValidUsdRate = $officialUsdRate * 0.90;
+        $maxValidUsdRate = $officialUsdRate * 1.10;
+        $iqdOutlierThreshold = 30000 * $officialUsdRate;
+
         foreach ($transactions as $t) {
             $createdTime = Carbon::parse($t->created_at);
             $hour = $createdTime->hour;
@@ -180,11 +185,11 @@ class SmartAnalyticsService
                 ];
             }
 
-            // Anomaly 2: Abnormal exchange rate divergent from 1500 benchmark (+/- 10%)
+            // Anomaly 2: Abnormal exchange rate divergent from live official USD rate (+/- 10%)
             if ($t->pair === 'USD/IQD' || ($t->primary_currency === 'USD' && $t->secondary_currency === 'IQD')) {
                 $rate = (float)$t->rate;
                 $normalizedRate = $rate > 10000 ? ($rate / 100) : $rate;
-                if ($normalizedRate > 1650 || $normalizedRate < 1350) {
+                if ($normalizedRate > $maxValidUsdRate || $normalizedRate < $minValidUsdRate) {
                     $anomalies[] = [
                         'id' => $t->id,
                         'type' => 'transaction',
@@ -194,16 +199,16 @@ class SmartAnalyticsService
                         'rate' => $rate,
                         'operator' => $t->operator_name ?? 'سیستم',
                         'category' => 'نرخی ناڕێک',
-                        'description' => "نرخی ئاڵوگۆڕی تۆمارکراو ($rate) جیاوازییەکی زۆری هەیە لەگەڵ نرخی هاوسەنگی جێگیر.",
+                        'description' => "نرخی ئاڵوگۆڕی تۆمارکراو (" . number_format($rate) . ") زیاتر لە ١٠٪ جیاوازی هەیە لەگەڵ نرخی فەرمی ئێستای دۆلار (" . number_format($officialUsdRate * 100) . ").",
                         'severity' => 'high',
                         'severity_kurdish' => '🔴 بەرز'
                     ];
                 }
             }
 
-            // Anomaly 3: Extreme value outlier ($30,000 USD or 45,000,000 IQD)
+            // Anomaly 3: Extreme value outlier ($30,000 USD or dynamic IQD equivalent at live rate)
             $pAmount = (float)$t->primary_amount;
-            if (($t->primary_currency === 'USD' && $pAmount >= 30000) || ($t->primary_currency === 'IQD' && $pAmount >= 45000000)) {
+            if (($t->primary_currency === 'USD' && $pAmount >= 30000) || ($t->primary_currency === 'IQD' && $pAmount >= $iqdOutlierThreshold)) {
                 $anomalies[] = [
                     'id' => $t->id,
                     'type' => 'transaction',
