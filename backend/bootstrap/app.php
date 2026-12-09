@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(prepend: [
             \Illuminate\Http\Middleware\HandleCors::class,
+            \App\Http\Middleware\NormalizeNumerals::class,
         ]);
         $middleware->redirectTo(function ($request) {
             if ($request->is('api/*') || $request->expectsJson()) {

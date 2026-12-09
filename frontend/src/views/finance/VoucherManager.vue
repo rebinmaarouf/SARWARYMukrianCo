@@ -59,9 +59,9 @@
               چەند پارە {{ activeTab === 'receipt' ? 'وەردەگریت؟' : 'دەدەیت؟' }}
             </label>
             <div class="relative">
-              <input ref="amountInput" v-model="form.amount" type="text" required placeholder="بڕی پارەکە بە ژمارە"
+              <input ref="amountInput" v-model="form.amount" type="text" inputmode="decimal" dir="ltr" required placeholder="0"
                 @input="formatInputAmount" @blur="validateAmount"
-                class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-5 text-2xl text-slate-900 font-mono font-black focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all shadow-inner" />
+                class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-5 text-2xl text-slate-900 font-mono font-black focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all shadow-inner text-right" />
             </div>
           </div>
 
@@ -365,6 +365,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
+import { normalizeDigits } from '../../utils/numerals'
 
 const auth = useAuthStore()
 const can = (permission) => {
@@ -480,20 +481,26 @@ document.addEventListener('click', (e) => {
 })
 
 function formatInputAmount() {
-  let val = form.value.amount.replace(/,/g, '')
-  if (!isNaN(val) && val.length > 0) {
-    // Keep decimal points
-    if (!val.includes('.')) {
-      form.value.amount = new Intl.NumberFormat('en-US').format(val)
-    }
+  // Normalize Kurdish/Arabic/Persian numerals and keep only digits and a single decimal point
+  let cleaned = normalizeDigits(String(form.value.amount || '')).replace(/[^0-9.]/g, '')
+  const parts = cleaned.split('.')
+  if (parts.length > 2) {
+    cleaned = parts[0] + '.' + parts.slice(1).join('')
   }
+  if (cleaned === '') {
+    form.value.amount = ''
+    return
+  }
+  const [intPart, decPart] = cleaned.split('.')
+  const formattedInt = intPart ? new Intl.NumberFormat('en-US').format(Number(intPart)) : '0'
+  form.value.amount = decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt
 }
 
 const amountError = ref(false)
 
 function validateAmount() {
   if (form.value.amount === '') { amountError.value = false; return }
-  const val = parseFloat(form.value.amount.replace(/,/g, ''))
+  const val = parseFloat(normalizeDigits(String(form.value.amount)).replace(/,/g, ''))
   amountError.value = (isNaN(val) || val <= 0)
 }
 
@@ -524,7 +531,7 @@ async function fetchData() {
 }
 
 async function submitVoucher() {
-  const amount = parseFloat(form.value.amount.replace(/,/g, ''))
+  const amount = parseFloat(normalizeDigits(String(form.value.amount || '')).replace(/,/g, ''))
   if (isNaN(amount) || amount <= 0) {
     Swal.fire({ icon: 'error', title: 'هەڵە', text: 'بڕی پارە دەبێت گەورەتر بێت لە سفر!', background: '#ffffff', color: '#0f172a', confirmButtonColor: '#dc2626' })
     return

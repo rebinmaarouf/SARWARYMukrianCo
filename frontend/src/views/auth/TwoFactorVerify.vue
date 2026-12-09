@@ -93,6 +93,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
+import { normalizeDigits } from '../../utils/numerals'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -131,7 +132,7 @@ const handleBackspace = (index, event) => {
 
 const handlePaste = (event) => {
   event.preventDefault()
-  const data = event.clipboardData.getData('text').trim()
+  const data = normalizeDigits(event.clipboardData.getData('text').trim())
   if (!/^\d{6}$/.test(data)) return
 
   data.split('').forEach((char, i) => {
