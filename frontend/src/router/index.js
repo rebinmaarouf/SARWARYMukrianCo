@@ -34,7 +34,8 @@ const routes = [
       {
         path: 'currencies',
         name: 'Currencies',
-        component: () => import('../views/finance/CurrencyManager.vue')
+        component: () => import('../views/finance/CurrencyManager.vue'),
+        meta: { requiresSuperAdmin: true }
       },
       {
         path: 'account-statement',
@@ -132,6 +133,8 @@ router.beforeEach(async (to, from, next) => {
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     next('/login')
   } else if (to.meta.guest && auth.isAuthenticated) {
+    next('/admin')
+  } else if (to.meta.requiresSuperAdmin && !auth.isSuperAdmin) {
     next('/admin')
   } else if (to.meta.permission && !auth.isSuperAdmin && !auth.permissions.includes(to.meta.permission)) {
     next('/admin')

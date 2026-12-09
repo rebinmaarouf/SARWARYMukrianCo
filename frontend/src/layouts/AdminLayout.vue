@@ -100,13 +100,15 @@
           </router-link>
         </template>
 
-        <div v-if="!isCollapsed" class="pt-6 pb-1.5 px-6 text-[10px] font-black text-slate-600 uppercase tracking-widest">Configuration</div>
-        <div v-else class="h-px bg-white/5 my-4 mx-4"></div>
+        <template v-if="auth.isSuperAdmin">
+          <div v-if="!isCollapsed" class="pt-6 pb-1.5 px-6 text-[10px] font-black text-slate-600 uppercase tracking-widest">Configuration</div>
+          <div v-else class="h-px bg-white/5 my-4 mx-4"></div>
 
-        <router-link to="/admin/currencies" class="nav-link" :class="{ 'active': $route.path === '/admin/currencies', 'collapsed': isCollapsed }" data-tip="Currencies">
-          <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span v-if="!isCollapsed" class="font-bold whitespace-nowrap">ڕێکخستنی دراوەکان</span>
-        </router-link>
+          <router-link to="/admin/currencies" class="nav-link" :class="{ 'active': $route.path === '/admin/currencies', 'collapsed': isCollapsed }" data-tip="Currencies">
+            <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span v-if="!isCollapsed" class="font-bold whitespace-nowrap">ڕێکخستنی دراوەکان</span>
+          </router-link>
+        </template>
       </nav>
 
       <!-- Logout / User Section -->
@@ -136,8 +138,8 @@
                 
                 <div class="h-6 w-px bg-slate-200 mx-1"></div>
 
-                 <!-- Global Master USD Anchor Live Pill -->
-                 <button @click="openQuickRateModal" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/20 rounded-xl transition-all group shadow-xs" title="گۆڕینی نرخی ناوەندیی ١٠٠ دۆلار بۆ هەموو سیستەم">
+                 <!-- Global Master USD Anchor Live Pill (Editable for Super Admin, Read-Only Live Ticker for Staff) -->
+                 <button v-if="auth.isSuperAdmin" @click="openQuickRateModal" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/20 rounded-xl transition-all group shadow-xs" title="گۆڕینی نرخی ناوەندیی ١٠٠ دۆلار بۆ هەموو سیستەم (تەنها Super Admin)">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span class="flex flex-col items-start text-right">
                        <span class="text-[8px] font-black text-emerald-700 dark:text-emerald-400 uppercase leading-none mb-0.5">نرخی ١٠٠ دۆلار</span>
@@ -145,6 +147,14 @@
                     </span>
                     <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                  </button>
+                 <div v-else class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-white/10 rounded-xl select-none" title="نرخی فەرمی دیاریکراو لەلایەن بەڕێوەبەری گشتی">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="flex flex-col items-start text-right">
+                       <span class="text-[8px] font-black text-slate-500 dark:text-slate-400 uppercase leading-none mb-0.5">نرخی فەرمی ١٠٠$</span>
+                       <span class="text-xs font-mono font-black text-slate-900 dark:text-white">{{ formatHeaderNum(Math.round(usdAnchorRate * 100)) }} <span class="text-[9px] text-emerald-600 dark:text-emerald-400">IQD</span></span>
+                    </span>
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                 </div>
 
                  <!-- Global Branch Switcher (Dynamic based on authorized branches) -->
                 <div v-if="branches && branches.length > 1" class="relative group/branch hidden lg:block">
@@ -247,8 +257,8 @@
        <!-- Subtle Background Bloom -->
        <div class="fixed bottom-0 right-0 w-[50vw] h-[50vh] bg-emerald-500/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
 
-       <!-- Quick Master USD Anchor Modal -->
-       <div v-if="showQuickRateModal" @click.self="showQuickRateModal = false" class="fixed inset-0 z-[200] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4" dir="rtl">
+       <!-- Quick Master USD Anchor Modal (Super Admin Only) -->
+       <div v-if="auth.isSuperAdmin && showQuickRateModal" @click.self="showQuickRateModal = false" class="fixed inset-0 z-[200] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4" dir="rtl">
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-[2.5rem] w-full max-w-md p-8 shadow-2xl space-y-6">
              <div class="flex items-center justify-between">
                 <div>
@@ -331,6 +341,7 @@ const savingQuickRate = ref(false)
 const formatHeaderNum = (val) => new Intl.NumberFormat().format(val || 0)
 
 const openQuickRateModal = () => {
+  if (!auth.isSuperAdmin) return
   quickUsd100Input.value = Math.round((usdAnchorRate.value || 1500) * 100)
   showQuickRateModal.value = true
 }

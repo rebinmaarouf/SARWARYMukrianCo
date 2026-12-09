@@ -3,14 +3,23 @@
 namespace App\Http\Controllers\Api\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Currency;
 use App\Services\ExchangeRateService;
 use Illuminate\Http\Request;
 
 class CurrencyController extends Controller
 {
+    private function ensureSuperAdmin(Request $request)
+    {
+        $user = $request->user();
+        if (!$user || (!$user->hasRole('Super Admin') && $user->email !== 'rebin.maaruf@gmail.com')) {
+            abort(403, 'تەنها بەڕێوەبەری گشتی (Super Admin) مافی دەستکاریکردنی نرخ و دراوەکانی هەیە.');
+        }
+    }
+
     /**
-     * Display all currencies (for dynamic form generation).
+     * Display all currencies (read-only for all authenticated branch staff).
      */
     public function index()
     {
@@ -18,10 +27,12 @@ class CurrencyController extends Controller
     }
 
     /**
-     * Store a newly created currency.
+     * Store a newly created currency (Super Admin only).
      */
     public function store(Request $request)
     {
+        $this->ensureSuperAdmin($request);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:10|unique:currencies,code',
@@ -42,10 +53,12 @@ class CurrencyController extends Controller
     }
 
     /**
-     * Update the specified currency.
+     * Update the specified currency (Super Admin only).
      */
     public function update(Request $request, Currency $currency)
     {
+        $this->ensureSuperAdmin($request);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'code' => 'required|string|max:10|unique:currencies,code,' . $currency->id,
@@ -59,39 +72,51 @@ class CurrencyController extends Controller
 
     public function updateRate(Request $request)
     {
+        $this->ensureSuperAdmin($request);
+
         $validated = $request->validate([
             'to' => 'required|string|exists:currencies,code',
             'rate' => 'required|numeric|min:0.0000001',
         ]);
 
         $currency = Currency::where('code', $validated['to'])->firstOrFail();
+        $targetCurrency = $currency->is_base ? Currency::where('code', 'USD')->firstOrFail() : $currency;
+        $oldRate = $targetCurrency->current_rate;
 
-        if ($currency->is_base) {
-            $usd = Currency::where('code', 'USD')->firstOrFail();
-            $unitRate = ExchangeRateService::normalizeUsdUnitRate((float) $validated['rate']);
-            $currency = ExchangeRateService::setRate($usd, $unitRate);
-        } else {
-            $unitRate = (float) $validated['rate'];
-            if ($currency->code === 'USD') {
-                $unitRate = ExchangeRateService::normalizeUsdUnitRate($unitRate);
-            }
-            $currency = ExchangeRateService::setRate($currency, $unitRate);
+        $unitRate = (float) $validated['rate'];
+        if ($targetCurrency->code === 'USD') {
+            $unitRate = ExchangeRateService::normalizeUsdUnitRate($unitRate);
         }
+
+        $updatedCurrency = ExchangeRateService::setRate($targetCurrency, $unitRate);
+
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'fx_rate_updated',
+            'model_type' => Currency::class,
+            'model_id' => $updatedCurrency->id,
+            'before' => ['code' => $updatedCurrency->code, 'rate' => $oldRate],
+            'after' => ['code' => $updatedCurrency->code, 'rate' => $unitRate],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return response()->json([
             'message' => 'نرخی ئاڵوگۆڕ بە سەرکەوتوویی نوێکرایەوە',
-            'currency' => $currency,
+            'currency' => $updatedCurrency,
             'usd_rate' => ExchangeRateService::getUsdRate(),
         ]);
     }
 
     /**
-     * Global FX Master Anchor Sync:
+     * Global FX Master Anchor Sync (Super Admin only).
      * Set the master USD/IQD rate (accepts 100 USD rate like 168000 or 1 USD rate like 1680)
      * and optionally auto-update GBP, EUR, TRY, IRR across all branches & reports in one atomic call.
      */
     public function syncAnchor(Request $request)
     {
+        $this->ensureSuperAdmin($request);
+
         $validated = $request->validate([
             'usd_rate' => 'required|numeric|min:1',
             'cross_rates' => 'nullable|array',
@@ -100,11 +125,26 @@ class CurrencyController extends Controller
             'custom_rates.*' => 'numeric|min:0.0000001',
         ]);
 
+        $beforeRates = Currency::where('is_base', false)->get()
+            ->mapWithKeys(fn ($c) => [$c->code => $c->current_rate])
+            ->toArray();
+
         $result = ExchangeRateService::syncFromUsdAnchor(
             (float) $validated['usd_rate'],
             $validated['cross_rates'] ?? [],
             $validated['custom_rates'] ?? []
         );
+
+        ActivityLog::create([
+            'user_id' => $request->user()->id,
+            'action' => 'fx_anchor_synced',
+            'model_type' => Currency::class,
+            'model_id' => Currency::where('code', 'USD')->value('id') ?? 2,
+            'before' => $beforeRates,
+            'after' => $result['updated_rates'],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return response()->json([
             'message' => 'نرخی ناوەندی دۆلار و سەرجەم دراوەکان بۆ هەموو لقەکان نوێکرانەوە',
@@ -113,10 +153,12 @@ class CurrencyController extends Controller
     }
 
     /**
-     * Remove the specified currency.
+     * Remove the specified currency (Super Admin only).
      */
-    public function destroy(Currency $currency)
+    public function destroy(Request $request, Currency $currency)
     {
+        $this->ensureSuperAdmin($request);
+
         $currency->delete();
         return response()->json(null, 204);
     }

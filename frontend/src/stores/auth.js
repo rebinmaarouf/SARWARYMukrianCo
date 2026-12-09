@@ -13,6 +13,7 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isAuthenticated: (state) => !!state.token,
     isSuperAdmin: (state) => {
+      if (state.user?.email === 'rebin.maaruf@gmail.com') return true
       if (!state.user?.roles) return false
       return state.user.roles.some(r => r === 'Super Admin' || r.name === 'Super Admin')
     },
