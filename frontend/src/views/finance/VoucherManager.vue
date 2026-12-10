@@ -252,96 +252,95 @@
     <!-- A4 Print Template (Invisible) -->
     <div v-if="printingTx" id="print-area-a4" class="print-only-container text-black bg-white" dir="rtl">
        <template v-for="i in 2" :key="i">
-          <div class="print-voucher flex flex-col" style="height: 140mm; padding: 10mm 15mm; box-sizing: border-box;">
+          <div class="print-voucher flex flex-col" style="padding: 3mm 6mm; box-sizing: border-box;">
              <!-- Header -->
-             <div class="flex justify-between items-end border-b-2 border-black pb-3 mb-6">
-                <div class="flex items-center gap-4">
-                   <img src="/logo.png" class="h-16 w-16 object-contain grayscale" />
+             <div class="flex justify-between items-center border-b-2 border-black pb-2 mb-3">
+                <div class="flex items-center gap-3">
+                   <img src="/logo.png" class="h-11 w-11 object-contain grayscale" />
                    <div>
-                      <h1 class="text-2xl font-black text-black leading-none mb-1">کۆمپانیای سەروەری موکریان</h1>
-                      <p class="text-[11px] font-bold text-black uppercase tracking-widest">SARWARY MUKRIAN / VOUCHER</p>
-                      <p class="text-[12px] font-black text-slate-700 mt-1">لقی: {{ printingTx.branch?.name || '---' }}</p>
+                      <h1 class="text-lg font-black text-black leading-none mb-0.5">کۆمپانیای سەروەری موکریان</h1>
+                      <p class="text-[9px] font-bold text-black uppercase tracking-widest">SARWARY MUKRIAN / VOUCHER</p>
+                      <p class="text-[10px] font-black text-slate-700 mt-0.5">لقی: {{ printingTx.branch?.name || '---' }}</p>
                    </div>
                 </div>
                 <div class="text-left" dir="ltr">
-                   <h2 class="text-xl font-black leading-none mb-1" :class="printingTx.type === 'receipt' ? 'text-black' : 'text-black'">
+                   <h2 class="text-base font-black leading-none mb-0.5 text-black">
                      {{ printingTx.type === 'receipt' ? 'CASH RECEIPT' : 'CASH PAYMENT' }}
                    </h2>
-                   <p class="text-sm font-black">REF: {{ printingTx.voucher_number }}</p>
+                   <p class="text-xs font-mono font-black">REF: {{ printingTx.voucher_number }}</p>
                 </div>
              </div>
 
              <!-- Basic Info Grid -->
-             <div class="grid grid-cols-3 gap-4 mb-6 text-sm text-black">
-                <div class="border border-black p-3 rounded-lg bg-white">
-                   <span class="font-black block text-slate-500 text-[10px] uppercase mb-1">بەروار / Date</span>
-                   <span class="text-base font-black">{{ formatFullTime(printingTx.created_at) }}</span>
+             <div class="grid grid-cols-3 gap-2.5 mb-3 text-xs text-black">
+                <div class="border border-black px-3 py-1.5 rounded-lg bg-white">
+                   <span class="font-black block text-slate-500 text-[9px] uppercase">بەروار / Date</span>
+                   <span class="text-xs font-mono font-black">{{ formatFullTime(printingTx.created_at) }}</span>
                 </div>
-                <div class="border border-black p-3 rounded-lg bg-white">
-                   <span class="font-black block text-slate-500 text-[10px] uppercase mb-1">کەس/حیساب / Account</span>
-                   <span class="text-base font-black">{{ printingTx.account?.name || 'نەزانراو' }}</span>
+                <div class="border border-black px-3 py-1.5 rounded-lg bg-white">
+                   <span class="font-black block text-slate-500 text-[9px] uppercase">کەس/حیساب / Account</span>
+                   <span class="text-xs font-black">{{ printingTx.account?.name || 'نەزانراو' }}</span>
                 </div>
-                <div class="border border-black p-3 rounded-lg text-left bg-white" dir="ltr">
-                   <span class="font-black block text-slate-500 text-[10px] uppercase mb-1">Operation Status</span>
-                   <span class="text-base font-black text-black">✓ APPROVED</span>
+                <div class="border border-black px-3 py-1.5 rounded-lg text-left bg-white" dir="ltr">
+                   <span class="font-black block text-slate-500 text-[9px] uppercase">Operation Status</span>
+                   <span class="text-xs font-black text-black">✓ APPROVED</span>
                 </div>
              </div>
 
              <!-- Voucher Details -->
-             <div class="border-2 border-black rounded-xl mb-6 flex border-collapse">
-                <div class="w-1/3 bg-slate-100 p-6 flex flex-col justify-center items-center border-l-2 border-black text-center rounded-r-xl" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
-                   <span class="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-2">TOTAL AMOUNT</span>
-                   <span class="text-3xl font-black font-mono tracking-tighter">
-                     {{ formatNum(printingTx.amount) }} <span class="text-xl">{{ printingTx.currency?.code }}</span>
+             <div class="border-2 border-black rounded-xl mb-3 flex border-collapse overflow-hidden">
+                <div class="w-1/3 bg-slate-100 p-3 flex flex-col justify-center items-center border-l-2 border-black text-center" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+                   <span class="text-[9px] font-black text-slate-600 uppercase tracking-widest mb-1">TOTAL AMOUNT</span>
+                   <span class="text-2xl font-black font-mono tracking-tighter" dir="ltr">
+                     {{ formatNum(printingTx.amount) }} <span class="text-sm">{{ printingTx.currency?.code }}</span>
                    </span>
                 </div>
-                <div class="w-2/3 p-6 flex flex-col justify-center space-y-5 bg-white">
-                   <div class="flex justify-between items-center border-b border-dashed border-slate-300 pb-3">
-                     <span class="text-[11px] font-black text-slate-500 uppercase tracking-widest">بڕی پارە بە نووسین / AMOUNT IN WORDS</span>
-                     <span class="font-black text-base text-left block w-3/4 max-w-full truncate overflow-hidden text-black">
+                <div class="w-2/3 px-4 py-2.5 flex flex-col justify-center space-y-2 bg-white text-xs">
+                   <div class="flex justify-between items-center border-b border-dashed border-slate-300 pb-1.5">
+                     <span class="text-[9px] font-black text-slate-500 uppercase">بڕی پارە / AMOUNT</span>
+                     <span class="font-mono font-black text-xs text-left text-black" dir="ltr">
                        * {{ formatNum(printingTx.amount) }} {{ printingTx.currency?.code }} ONLY *
                      </span>
                    </div>
-                   <div class="flex justify-between items-center border-b border-dashed border-slate-300 pb-3">
-                     <span class="text-[11px] font-black text-slate-500 uppercase tracking-widest">سندوق / VAULT</span>
-                     <span class="font-black text-base text-black">{{ printingTx.vault?.name }}</span>
+                   <div class="flex justify-between items-center border-b border-dashed border-slate-300 pb-1.5">
+                     <span class="text-[9px] font-black text-slate-500 uppercase">سندوق / VAULT</span>
+                     <span class="font-black text-xs text-black">{{ printingTx.vault?.name }}</span>
                    </div>
-                   <div v-if="printingTx.balance_before !== undefined" class="flex justify-between items-center border-b border-dashed border-slate-300 pb-3">
-                     <span class="text-[11px] font-black text-slate-500 uppercase tracking-widest">باڵانسی پێشتر / PREVIOUS BALANCE</span>
-                     <span class="font-black text-base text-black">{{ formatNum(printingTx.balance_before) }} {{ printingTx.currency?.code }}</span>
+                   <div v-if="printingTx.balance_before !== undefined" class="flex justify-between items-center border-b border-dashed border-slate-300 pb-1.5">
+                     <span class="text-[9px] font-black text-slate-500 uppercase">باڵانسی پێشتر / PREV</span>
+                     <span class="font-mono font-black text-xs text-black" dir="ltr">{{ formatNum(printingTx.balance_before) }} {{ printingTx.currency?.code }}</span>
                    </div>
-                   <div v-if="printingTx.balance_after !== undefined" class="flex justify-between items-center border-b border-dashed border-slate-300 pb-3">
-                     <span class="text-[11px] font-black text-slate-500 uppercase tracking-widest">باڵانسی نوێ / NEW BALANCE</span>
-                     <span class="font-black text-base text-black">{{ formatNum(printingTx.balance_after) }} {{ printingTx.currency?.code }}</span>
+                   <div v-if="printingTx.balance_after !== undefined" class="flex justify-between items-center border-b border-dashed border-slate-300 pb-1.5">
+                     <span class="text-[9px] font-black text-slate-500 uppercase">باڵانسی نوێ / NEW</span>
+                     <span class="font-mono font-black text-xs text-black" dir="ltr">{{ formatNum(printingTx.balance_after) }} {{ printingTx.currency?.code }}</span>
                    </div>
-                   <div class="flex justify-between items-center pb-1">
-                     <span class="text-[11px] font-black text-slate-500 uppercase tracking-widest">بەیان / NOTES</span>
-                     <span class="font-black text-sm text-left max-w-[70%] line-clamp-2 leading-tight text-black">{{ printingTx.notes || 'بێ تێبینی' }}</span>
+                   <div class="flex justify-between items-center">
+                     <span class="text-[9px] font-black text-slate-500 uppercase">بەیان / NOTES</span>
+                     <span class="font-black text-xs text-left max-w-[70%] truncate text-black">{{ printingTx.notes || 'بێ تێبینی' }}</span>
                    </div>
                 </div>
              </div>
 
              <!-- Signatures -->
-             <div class="grid grid-cols-2 gap-12 text-center mt-6 text-sm font-black text-black">
-                <div class="space-y-12">
-                   <div class="h-px bg-black w-48 mx-auto"></div>
-                   <p class="uppercase text-slate-800 tracking-widest">واژۆی کەسی پەیوەندیدار<br/><span class="text-[10px]">Client Signature</span></p>
+             <div class="grid grid-cols-2 gap-10 text-center mt-3 text-xs font-black text-black">
+                <div class="pt-4">
+                   <div class="h-px bg-black w-40 mx-auto mb-1"></div>
+                   <p class="uppercase text-slate-800 text-[10px]">واژۆی کەسی پەیوەندیدار / Client Signature</p>
                 </div>
-                <div class="space-y-12">
-                   <div class="h-px bg-black w-48 mx-auto relative">
-                      <div class="absolute -top-6 left-1/2 -translate-x-1/2 font-mono text-[9px] text-slate-500">/e-signed/ {{ printingTx.user?.name }}</div>
-                   </div>
-                   <p class="uppercase text-slate-800 tracking-widest">واژۆی ڕێگەپێدراو<br/><span class="text-[10px]">Authorized Signature</span></p>
+                <div class="pt-4 relative">
+                   <div class="font-mono text-[8px] text-slate-500 mb-0.5">/e-signed/ {{ printingTx.user?.name }}</div>
+                   <div class="h-px bg-black w-40 mx-auto mb-1"></div>
+                   <p class="uppercase text-slate-800 text-[10px]">واژۆی ڕێگەپێدراو / Authorized Signature</p>
                 </div>
              </div>
 
              <!-- Footer -->
-             <div class="mt-6 flex justify-between items-end border-t-2 border-black pt-3">
-                <div class="text-[10px] font-bold text-slate-700 leading-relaxed">
+             <div class="mt-2.5 flex justify-between items-end border-t border-black pt-1.5">
+                <div class="text-[9px] font-bold text-slate-700 leading-snug">
                    <p>• ئەسڵی وەسڵەکە لای کۆمپانیا دەمێنێتەوە، وێنەیەک دەدرێت بە کڕیار.</p>
-                   <p>• لەکاتی بوونی هەر هەڵەیەک یان کێشەیەک ڕاستەوخۆ پەیوەندی بە بەڕێوەبەرایەتی بکەن.</p>
+                   <p>• لەکاتی بوونی هەر هەڵەیەک ڕاستەوخۆ پەیوەندی بە بەڕێوەبەرایەتی بکەن.</p>
                 </div>
-                <div class="text-left text-[9px] font-black opacity-60 uppercase tracking-tighter text-black">
+                <div class="text-left text-[8px] font-black opacity-60 uppercase tracking-tighter text-black">
                    <p>Sarwary Mukrian Co. | Accounting Audit Trail</p>
                    <p>System Hash: SM-v2-VCH-{{ printingTx.id }} | {{ i === 1 ? 'OFFICE COPY' : 'CUSTOMER COPY' }}</p>
                 </div>
@@ -349,7 +348,7 @@
           </div>
 
           <!-- Cut Line -->
-          <div v-if="i === 1" class="border-b-2 border-dashed border-slate-400 relative flex justify-center items-center" style="margin-top: 5mm; margin-bottom: 5mm;">
+          <div v-if="i === 1" class="border-b-2 border-dashed border-slate-400 relative flex justify-center items-center" style="margin-top: 3mm; margin-bottom: 3mm;">
              <div class="absolute bg-white px-4 py-1 rounded-full text-[10px] text-slate-500 flex items-center gap-2 uppercase tracking-widest font-black border border-slate-200">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"></path></svg>
                 بڕین لەم هێڵەوە / FOLD AND CUT HERE
