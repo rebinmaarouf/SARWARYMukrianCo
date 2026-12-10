@@ -8,7 +8,7 @@
       <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-blue-50 rounded-full blur-3xl opacity-50"></div>
       
       <div dir="rtl" class="text-right relative z-10">
-        <h1 class="text-3xl font-black text-slate-900 tracking-tight">پسوڵەکان (قەبز و سەرف)</h1>
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">پسوڵەکان (قبض و صرف)</h1>
         <p class="text-slate-500 font-medium mt-1 text-sm md:text-base">بەڕێوەبردنی وەرگرتن و پێدانی پارەی نەختینەیی ڕۆژانە بە سادەترین شێوە</p>
       </div>
     </div>
@@ -19,13 +19,13 @@
         class="flex-1 md:w-48 py-4 px-6 rounded-3xl font-black text-lg transition-all flex items-center justify-center gap-3"
         :class="activeTab === 'receipt' ? 'bg-white text-emerald-600 shadow-md transform scale-105' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
-        پسوڵەی قەبز
+        پسوڵەی قبض
       </button>
       <button @click="activeTab = 'payment'" 
         class="flex-1 md:w-48 py-4 px-6 rounded-3xl font-black text-lg transition-all flex items-center justify-center gap-3"
         :class="activeTab === 'payment' ? 'bg-white text-rose-600 shadow-md transform scale-105' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
-        پسوڵەی سەرف
+        پسوڵەی صرف
       </button>
     </div>
 
@@ -40,7 +40,7 @@
             <span class="text-2xl">{{ activeTab === 'receipt' ? '📥' : '📤' }}</span>
           </div>
           <div>
-            <h3 class="font-black text-xl mb-1">{{ activeTab === 'receipt' ? 'کەی ئەمە بەکاردێت؟ (قەبز)' : 'کەی ئەمە بەکاردێت؟ (سەرف)' }}</h3>
+            <h3 class="font-black text-xl mb-1">{{ activeTab === 'receipt' ? 'کەی ئەمە بەکاردێت؟ (قبض)' : 'کەی ئەمە بەکاردێت؟ (صرف)' }}</h3>
             <p class="font-medium text-sm leading-relaxed opacity-90">
               {{ activeTab === 'receipt' 
                 ? 'کاتێک کەسێک پارە دەهێنێت بۆ کۆمپانیا و پارەکە دەچێتە ناو قاصەکەتەوە. (بۆ نموونە: کڕیارێک قەرز دەداتەوە، یان کەسێک پارە دەهێنێت بۆت). ئەمە قاصەکەت زیاد دەکات.' 
@@ -178,7 +178,7 @@
             class="w-full py-6 text-white font-black text-2xl rounded-2xl transition-all shadow-xl active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-3"
             :class="activeTab === 'receipt' ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20' : 'bg-rose-600 hover:bg-rose-700 shadow-rose-600/20'">
             <svg v-if="loading" class="animate-spin -ml-1 mr-3 h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            {{ loading ? 'خەریکی جێبەجێکردنە...' : `تۆمارکردنی پسوڵەی ${activeTab === 'receipt' ? 'قەبز' : 'سەرف'}` }}
+            {{ loading ? 'خەریکی جێبەجێکردنە...' : `تۆمارکردنی پسوڵەی ${activeTab === 'receipt' ? 'قبض' : 'صرف'}` }}
           </button>
         </div>
       </form>
@@ -199,8 +199,8 @@
           <div class="flex gap-2 w-full md:w-auto">
              <select v-model="tableFilterType" class="flex-1 md:w-auto bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold focus:border-blue-500 outline-none shadow-sm cursor-pointer appearance-none text-center">
                 <option value="all">هەموو جۆرەکان</option>
-                <option value="receipt">تەنها قەبز</option>
-                <option value="payment">تەنها سەرف</option>
+                <option value="receipt">تەنها قبض</option>
+                <option value="payment">تەنها صرف</option>
              </select>
              
              <select v-model="tableFilterDate" class="flex-1 md:w-auto bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold focus:border-blue-500 outline-none shadow-sm cursor-pointer appearance-none text-center">
@@ -233,7 +233,7 @@
               <td class="px-6 py-4">
                  <span class="px-3 py-1 rounded-lg text-xs font-black shadow-xs"
                    :class="v.type === 'receipt' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
-                   {{ v.type === 'receipt' ? 'قەبز (وەرگرتن)' : 'سەرف (دان)' }}
+                   {{ v.type === 'receipt' ? 'قبض (وەرگرتن)' : 'صرف (دان)' }}
                  </span>
               </td>
               <td class="px-6 py-4 text-slate-900 font-bold">
@@ -570,12 +570,12 @@ async function submitVoucher() {
 
   const vaultName = vaults.value.find(v => v.id === form.value.vault_id)?.name || '---'
   const confirmed = await confirmFinancialOperation(Swal, {
-    title: activeTab.value === 'receipt' ? 'پشتڕاستکردنەوەی پسوڵەی قەبز (وەرگرتن)' : 'پشتڕاستکردنەوەی پسوڵەی سەرف (دان)',
+    title: activeTab.value === 'receipt' ? 'پشتڕاستکردنەوەی پسوڵەی قبض (وەرگرتن)' : 'پشتڕاستکردنەوەی پسوڵەی صرف (دان)',
     currencyCode: activeCurrencyCode.value,
     amount,
     accounts: [selectedAccountObj.value],
     lines: [
-      { label: 'جۆری پسوڵە', value: activeTab.value === 'receipt' ? 'قەبز (وەرگرتن لە کڕیار)' : 'سەرف (دان بە کڕیار/خەرجی)' },
+      { label: 'جۆری پسوڵە', value: activeTab.value === 'receipt' ? 'قبض (وەرگرتن لە کڕیار)' : 'صرف (دان بە کڕیار/خەرجی)' },
       { label: 'کەس / حیساب', value: selectedAccountName.value },
       { label: 'قاصە / سندوق', value: vaultName },
       { label: 'بەیان / تێبینی', value: form.value.notes },
@@ -655,7 +655,7 @@ async function submitVoucher() {
 async function reverseVoucher(v) {
   const { confirmed, reason } = await promptIuasReversal(Swal, {
     reference: `پسوڵەی ${v.voucher_number}`,
-    summary: `${v.type === 'receipt' ? 'قەبز' : 'سەرف'} | ${formatNum(v.amount)} ${v.currency?.code || ''} | ${v.account?.name || '---'}`,
+    summary: `${v.type === 'receipt' ? 'قبض' : 'صرف'} | ${formatNum(v.amount)} ${v.currency?.code || ''} | ${v.account?.name || '---'}`,
   })
   if (!confirmed) return
   try {

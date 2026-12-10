@@ -120,7 +120,7 @@ const permissionLabels = {
   manage_hawala: 'بەڕێوەبردنی حەواڵەکان',
   manage_vaults: 'بەڕێوەبردنی خەزێنەکان',
   manage_currencies: 'ڕێکخستنی دراوەکان و گۆڕینی نرخەکان',
-  manage_vouchers: 'بەڕێوەبردنی وەسڵی قەبز و سەرف',
+  manage_vouchers: 'بەڕێوەبردنی وەسڵی قبض و صرف',
   manage_accounts: 'بینینی لیستی حیسابات (شۆبوون)',
   'create accounts': 'دروستکردنی حیسابی نوێ',
   'edit accounts': 'دەستکاریکردنی حیسابەکان',

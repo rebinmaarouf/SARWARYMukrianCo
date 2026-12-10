@@ -89,17 +89,17 @@ class VoucherController extends Controller
             $systemRate = (float) $currency->current_rate; // Current official rate to evaluate IQD equivalent
             
             $description = $request->type === 'receipt' 
-                ? "وەسڵی وەرگرتن (قەبز) #{$voucherNumber} - {$request->notes}"
-                : "وەسڵی خەرجکردن (سەرف) #{$voucherNumber} - {$request->notes}";
+                ? "وەسڵی وەرگرتن (قبض) #{$voucherNumber} - {$request->notes}"
+                : "وەسڵی خەرجکردن (صرف) #{$voucherNumber} - {$request->notes}";
 
             if ($request->type === 'receipt') {
-                // Receipt (قەبز)
+                // Receipt (قبض)
                 // Debit: Vault
                 JournalService::record($voucher, $voucher->vault_id, $currency->id, $voucherAmount, 0.0, $description, $voucherDate, $systemRate, $branchId);
                 // Credit: Client/Revenue
                 JournalService::record($voucher, $voucher->account_id, $currency->id, 0.0, $voucherAmount, $description, $voucherDate, $systemRate, $branchId);
             } else {
-                // Payment (سەرف)
+                // Payment (صرف)
                 // Debit: Client/Expense
                 JournalService::record($voucher, $voucher->account_id, $currency->id, $voucherAmount, 0.0, $description, $voucherDate, $systemRate, $branchId);
                 // Credit: Vault

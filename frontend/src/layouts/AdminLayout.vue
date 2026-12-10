@@ -66,7 +66,7 @@
 
         <router-link v-if="auth.permissions.includes('manage_vouchers') || auth.isSuperAdmin" to="/admin/vouchers" class="nav-link" :class="{ 'active': $route.path === '/admin/vouchers', 'collapsed': isCollapsed }" data-tip="Vouchers">
           <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          <span v-if="!isCollapsed" class="font-bold whitespace-nowrap">وەسڵی قەبز و سەرف</span>
+          <span v-if="!isCollapsed" class="font-bold whitespace-nowrap">وەسڵی قبض و صرف</span>
         </router-link>
 
         <router-link v-if="auth.permissions.includes('manage_vaults') || auth.isSuperAdmin" to="/admin/transfers" class="nav-link" :class="{ 'active': $route.path === '/admin/transfers', 'collapsed': isCollapsed }" data-tip="Transfers">
