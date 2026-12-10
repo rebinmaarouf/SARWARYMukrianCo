@@ -663,7 +663,15 @@ function updateTime() {
 
 function changePeriod(p) { filters.period = p; fetchData(); }
 function formatNum(val) { return new Intl.NumberFormat().format(parseFloat(val || 0)) }
-function formatDate(d) { return new Date(d).toLocaleDateString('ku-IQ', { month: 'short', day: 'numeric' }) }
+function formatDate(d) {
+  if (!d) return '—'
+  const dt = new Date(d)
+  if (isNaN(dt.getTime())) return String(d)
+  const y = dt.getFullYear()
+  const m = String(dt.getMonth() + 1).padStart(2, '0')
+  const day = String(dt.getDate()).padStart(2, '0')
+  return `${y}/${m}/${day}`
+}
 
 const handleFxRefresh = () => { fetchData() }
 

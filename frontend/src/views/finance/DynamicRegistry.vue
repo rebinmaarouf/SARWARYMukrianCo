@@ -803,7 +803,15 @@ async function confirmDelete(entry) {
 const totalAmount = computed(() => entries.value.reduce((sum, e) => sum + Number(e.amount), 0))
 const totalCommission = computed(() => entries.value.reduce((sum, e) => sum + Number(e.commission_1 || 0) + Number(e.commission_2 || 0), 0))
 function formatNum(n) { return new Intl.NumberFormat().format(n || 0) }
-function formatDate(d) { return new Date(d).toLocaleDateString('ku-IQ', { year: 'numeric', month: 'short', day: 'numeric' }) }
+function formatDate(d) {
+  if (!d) return '—'
+  const dt = new Date(d)
+  if (isNaN(dt.getTime())) return String(d)
+  const y = dt.getFullYear()
+  const m = String(dt.getMonth() + 1).padStart(2, '0')
+  const day = String(dt.getDate()).padStart(2, '0')
+  return `${y}/${m}/${day}`
+}
 
 watch(() => route.params.currencyId, fetchEntries)
 onMounted(() => {

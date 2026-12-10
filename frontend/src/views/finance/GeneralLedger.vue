@@ -200,7 +200,13 @@ function formatNum(val) {
 }
 
 function formatDate(d) {
-  return new Date(d).toLocaleDateString('ku-IQ', { year: 'numeric', month: 'short', day: 'numeric' })
+  if (!d) return '—'
+  const dt = new Date(d)
+  if (isNaN(dt.getTime())) return String(d)
+  const y = dt.getFullYear()
+  const m = String(dt.getMonth() + 1).padStart(2, '0')
+  const day = String(dt.getDate()).padStart(2, '0')
+  return `${y}/${m}/${day}`
 }
 
 onMounted(() => fetchEntries())

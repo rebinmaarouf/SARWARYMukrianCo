@@ -318,7 +318,8 @@ async function fetchLiquidity() {
 }
 
 function getMonthName(m) {
-  return new Date(2024, m - 1, 1).toLocaleString('ku-IQ', { month: 'long' })
+  const months = ['کانوونی دووەم', 'شوبات', 'ئازار', 'نیسان', 'ئایار', 'حوزەیران', 'تەمووز', 'ئاب', 'ئەیلوول', 'تشرینی یەکەم', 'تشرینی دووەم', 'کانوونی یەکەم']
+  return months[(Number(m) || 1) - 1] || String(m)
 }
 
 function formatNum(n) {

@@ -196,7 +196,7 @@
              <div class="print-seal-circle w-24 h-24 rounded-full border-4 border-double border-slate-300 mx-auto flex items-center justify-center">
                 <span class="text-[8px] font-black text-slate-400 uppercase rotate-12">Official Seal</span>
              </div>
-             <p class="text-[8px] font-black text-slate-400 uppercase tracking-widest">{{ new Date().toLocaleString('ku-IQ') }}</p>
+             <p class="text-[8px] font-black text-slate-400 uppercase tracking-widest font-mono" dir="ltr">{{ new Date().toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) }}</p>
           </div>
        </div>
     </div>
@@ -263,7 +263,15 @@ async function fetchStatement() {
 
 function getBalanceValue(summary) { return parseFloat(summary.total_debit) - parseFloat(summary.total_credit) }
 function formatNum(val) { return new Intl.NumberFormat().format(parseFloat(val || 0)) }
-function formatDate(d) { return new Date(d).toLocaleDateString('ku-IQ', { year: 'numeric', month: 'short', day: 'numeric' }) }
+function formatDate(d) {
+  if (!d) return '—'
+  const dt = new Date(d)
+  if (isNaN(dt.getTime())) return String(d)
+  const y = dt.getFullYear()
+  const m = String(dt.getMonth() + 1).padStart(2, '0')
+  const day = String(dt.getDate()).padStart(2, '0')
+  return `${y}/${m}/${day}`
+}
 function printReport() { window.print() }
 onMounted(() => { fetchAccounts(); fetchCurrencies(); })
 </script>
