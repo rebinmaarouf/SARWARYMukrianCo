@@ -11,15 +11,14 @@ const TARGET_SELECTORS = {
  * Isolated Hidden-Iframe Receipt Print Engine (Safari / Chrome / Edge / Firefox).
  *
  * Guarantees:
- * 1. Never locks or freezes the parent Vue page — print buttons stay 100% clickable
- *    for unlimited consecutive prints without ever needing a page refresh.
- * 2. Strict single-page A4 layout (both Office + Customer copies fit on Page 1 of 1)
- *    and exact 80mm thermal layout without interfering with report styles.
+ * 1. Unlimited consecutive prints in Safari without locking buttons or needing refresh.
+ * 2. Exact 50/50 A4 half-page split using a 3-row CSS Grid (126mm Office Copy | 8mm Cut Line | 126mm Customer Copy),
+ *    so folding the A4 paper in half aligns BOTH copies identically on Page 1 of 1 with ZERO top clipping.
+ * 3. Dedicated 80mm thermal receipt mode with zero A4 CSS interference.
  */
 export async function triggerSafePrint(mode, onCleanup) {
   await nextTick()
 
-  // Find the mounted receipt element for the requested mode
   const selectors = TARGET_SELECTORS[mode] || TARGET_SELECTORS.a4
   let sourceEl = null
   for (const sel of selectors) {
@@ -30,9 +29,10 @@ export async function triggerSafePrint(mode, onCleanup) {
     }
   }
 
-  // Always release parent Vue state immediately so buttons remain 100% interactive
   const receiptHtml = sourceEl ? sourceEl.innerHTML : ''
   const receiptDir = sourceEl?.getAttribute('dir') || 'rtl'
+
+  // Release parent Vue state immediately so print buttons stay 100% clickable
   if (typeof onCleanup === 'function') {
     onCleanup()
   }
@@ -42,13 +42,12 @@ export async function triggerSafePrint(mode, onCleanup) {
     return
   }
 
-  // Remove any previous print iframe cleanly
   const existingFrame = document.getElementById(PRINT_FRAME_ID)
   if (existingFrame) {
     existingFrame.remove()
   }
 
-  // Collect all active stylesheets & inline <style> blocks from the app
+  // Clone Tailwind/app stylesheets into the isolated print iframe
   const headStyles = Array.from(
     document.querySelectorAll('link[rel="stylesheet"], style')
   )
@@ -58,54 +57,124 @@ export async function triggerSafePrint(mode, onCleanup) {
   const isA4 = mode === 'a4'
   const pageCss = isA4
     ? `
-      @page { size: A4 portrait; margin: 5mm; }
-      html, body {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      html, body.sarwary-iframe-body {
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .sarwary-print-root {
+      /* Exact 50 / 50 A4 grid: 126mm top copy + 8mm center cut line + 126mm bottom copy = 260mm (strictly 1 A4 page) */
+      body.sarwary-iframe-body .sarwary-print-root {
+        display: grid !important;
+        grid-template-rows: 126mm 8mm 126mm !important;
+        align-items: center !important;
+        width: 194mm !important;
+        height: 260mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        overflow: visible !important;
+      }
+      body.sarwary-iframe-body .sarwary-print-root .print-voucher,
+      body.sarwary-iframe-body .sarwary-print-root .a4-voucher {
         display: flex !important;
         flex-direction: column !important;
-        justify-content: flex-start !important;
+        justify-content: space-between !important;
         width: 100% !important;
-        max-width: 196mm !important;
-        max-height: 268mm !important;
-        margin: 0 auto !important;
-        padding: 2mm 4mm !important;
+        height: 118mm !important;
+        min-height: 118mm !important;
+        max-height: 122mm !important;
+        padding: 5mm 6mm !important;
+        margin: 0 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        background: #ffffff !important;
         box-sizing: border-box !important;
-        overflow: hidden !important;
-        page-break-after: avoid !important;
-        break-after: avoid !important;
-      }
-      .print-voucher, .a4-voucher {
-        height: auto !important;
-        max-height: 124mm !important;
-        overflow: hidden !important;
+        overflow: visible !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      .print-voucher + div, .a4-voucher + div {
-        margin-top: 3mm !important;
-        margin-bottom: 3mm !important;
+      /* Center fold-and-cut divider cleanly in Row 2 (exact 50% vertical center of the A4 page) */
+      body.sarwary-iframe-body .sarwary-print-root .print-voucher + div,
+      body.sarwary-iframe-body .sarwary-print-root .a4-voucher + div {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        height: 1px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: relative !important;
+        border-top: 1.5px dashed #94a3b8 !important;
+        border-bottom: none !important;
+      }
+      body.sarwary-iframe-body .sarwary-print-root .print-voucher > :last-child,
+      body.sarwary-iframe-body .sarwary-print-root .a4-voucher > :last-child {
+        margin-top: auto !important;
+      }
+      @media print {
+        @page {
+          size: A4 portrait;
+          margin: 8mm;
+        }
+        html, body.sarwary-iframe-body {
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100% !important;
+          height: auto !important;
+          overflow: visible !important;
+        }
+        body.sarwary-iframe-body .sarwary-print-root {
+          display: grid !important;
+          grid-template-rows: 126mm 8mm 126mm !important;
+          width: 194mm !important;
+          height: 260mm !important;
+          margin: 0 auto !important;
+          padding: 0 !important;
+          overflow: visible !important;
+          page-break-after: avoid !important;
+          break-after: avoid !important;
+        }
+        body.sarwary-iframe-body .sarwary-print-root .print-voucher,
+        body.sarwary-iframe-body .sarwary-print-root .a4-voucher {
+          display: flex !important;
+          flex-direction: column !important;
+          justify-content: space-between !important;
+          height: 118mm !important;
+          min-height: 118mm !important;
+          max-height: 122mm !important;
+          padding: 5mm 6mm !important;
+          overflow: visible !important;
+        }
       }
     `
     : `
-      @page { size: 80mm auto; margin: 2mm; }
-      html, body {
+      @page {
+        size: 80mm auto;
+        margin: 2mm;
+      }
+      html, body.sarwary-iframe-body {
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
         width: 80mm !important;
+        overflow: visible !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .sarwary-print-root {
+      body.sarwary-iframe-body .sarwary-print-root {
+        display: block !important;
         width: 76mm !important;
         margin: 0 auto !important;
         padding: 2mm !important;
@@ -116,12 +185,13 @@ export async function triggerSafePrint(mode, onCleanup) {
   const iframe = document.createElement('iframe')
   iframe.id = PRINT_FRAME_ID
   iframe.style.position = 'fixed'
-  iframe.style.right = '0'
-  iframe.style.bottom = '0'
-  iframe.style.width = '0'
-  iframe.style.height = '0'
+  iframe.style.top = '0'
+  iframe.style.left = '-9999px'
+  iframe.style.width = isA4 ? '210mm' : '80mm'
+  iframe.style.height = isA4 ? '297mm' : '200mm'
   iframe.style.border = '0'
-  iframe.style.visibility = 'hidden'
+  iframe.style.opacity = '0'
+  iframe.style.pointerEvents = 'none'
   iframe.setAttribute('aria-hidden', 'true')
   document.body.appendChild(iframe)
 
@@ -140,13 +210,12 @@ export async function triggerSafePrint(mode, onCleanup) {
   ${headStyles}
   <style>${pageCss}</style>
 </head>
-<body dir="${receiptDir}">
+<body class="sarwary-iframe-body" dir="${receiptDir}">
   <div class="sarwary-print-root">${receiptHtml}</div>
 </body>
 </html>`)
   doc.close()
 
-  // Wait for stylesheets and logo image inside iframe before opening native print sheet
   const runPrint = () => {
     const win = iframe.contentWindow
     if (!win) return
@@ -161,7 +230,6 @@ export async function triggerSafePrint(mode, onCleanup) {
     win.focus()
     win.print()
 
-    // Fallback cleanup if browser doesn't emit afterprint
     setTimeout(removeFrame, 60000)
   }
 
@@ -169,7 +237,6 @@ export async function triggerSafePrint(mode, onCleanup) {
   const pendingImgs = images.filter((img) => !img.complete)
 
   if (pendingImgs.length === 0) {
-    // Allow CSS styles to apply for 1 frame
     requestAnimationFrame(() => setTimeout(runPrint, 80))
   } else {
     let done = false

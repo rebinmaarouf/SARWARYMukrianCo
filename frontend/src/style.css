@@ -11,7 +11,7 @@
   /* Set page size and eliminate browser headers/footers */
   @page {
     size: A4 portrait;
-    margin: 0mm !important;
+    margin: 6mm;
   }
 
   /* ---------------------------------------------------- */
