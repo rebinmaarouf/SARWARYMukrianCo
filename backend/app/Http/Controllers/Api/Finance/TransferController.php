@@ -86,23 +86,23 @@ class TransferController extends Controller
             ]);
 
             // 2. Journal Entry - FROM Account (Credit)
-            \App\Services\JournalService::record(
+            JournalService::record(
                 $transfer,
-                $validated['from_account_id'],
-                $validated['currency_id'],
-                0,
-                $validated['amount'],
+                (int) $validated['from_account_id'],
+                (int) $validated['currency_id'],
+                0.0,
+                (float) $validated['amount'],
                 'حەواڵە بۆ: ' . $toAccount->name . ($validated['notes'] ? ' - ' . $validated['notes'] : ''),
                 now()->format('Y-m-d')
             );
 
             // 3. Journal Entry - TO Account (Debit)
-            \App\Services\JournalService::record(
+            JournalService::record(
                 $transfer,
-                $validated['to_account_id'],
-                $validated['currency_id'],
-                $validated['amount'],
-                0,
+                (int) $validated['to_account_id'],
+                (int) $validated['currency_id'],
+                (float) $validated['amount'],
+                0.0,
                 'حەواڵە لە: ' . $fromAccount->name . ($validated['notes'] ? ' - ' . $validated['notes'] : ''),
                 now()->format('Y-m-d')
             );
@@ -112,12 +112,12 @@ class TransferController extends Controller
             
             if ($commissionAmount > 0) {
                 // Debit Commission 1 from Sender (Increase asset or customer debt)
-                \App\Services\JournalService::record(
+                JournalService::record(
                     $transfer,
-                    $validated['from_account_id'],
-                    $commissionCurrencyId,
-                    $commissionAmount, // DEBIT
-                    0,                 // CREDIT
+                    (int) $validated['from_account_id'],
+                    (int) $commissionCurrencyId,
+                    (float) $commissionAmount, // DEBIT
+                    0.0,                       // CREDIT
                     'عمولەی وەرگیراو - حەواڵەی #' . $transfer->id,
                     now()->format('Y-m-d')
                 );
@@ -125,12 +125,12 @@ class TransferController extends Controller
             
             if ($commissionAmount2 > 0) {
                 // Credit Commission 2 to Receiver (Increase our debt to agent)
-                \App\Services\JournalService::record(
+                JournalService::record(
                     $transfer,
-                    $validated['to_account_id'],
-                    $commissionCurrency2Id,
-                    0,                 // DEBIT
-                    $commissionAmount2, // CREDIT
+                    (int) $validated['to_account_id'],
+                    (int) $commissionCurrency2Id,
+                    0.0,                        // DEBIT
+                    (float) $commissionAmount2, // CREDIT
                     'عمولەی دراو (بڕاو) - حەواڵەی #' . $transfer->id,
                     now()->format('Y-m-d')
                 );
@@ -141,15 +141,15 @@ class TransferController extends Controller
             $netCommission = (float)$commissionAmount - (float)$commissionAmount2;
             
             if ($netCommission != 0) {
-                $debit = $netCommission < 0 ? abs($netCommission) : 0;
-                $credit = $netCommission > 0 ? $netCommission : 0;
+                $debit = $netCommission < 0 ? abs($netCommission) : 0.0;
+                $credit = $netCommission > 0 ? $netCommission : 0.0;
                 
-                \App\Services\JournalService::record(
+                JournalService::record(
                     $transfer,
-                    $commissionAccountId,
-                    $commissionCurrencyId, // Default to comm 1 currency
-                    $debit,                // DEBIT
-                    $credit,               // CREDIT
+                    (int) $commissionAccountId,
+                    (int) $commissionCurrencyId, // Default to comm 1 currency
+                    $debit,                      // DEBIT
+                    $credit,                     // CREDIT
                     'قازانجی سافی حەواڵەی #' . $transfer->id,
                     now()->format('Y-m-d')
                 );

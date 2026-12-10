@@ -84,7 +84,9 @@ class VoucherController extends Controller
                 'notes' => $request->notes
             ]);
 
-            $systemRate = $currency->current_rate; // Current official rate to evaluate IQD equivalent
+            $voucherAmount = (float) $voucher->amount;
+            $voucherDate = $voucher->date ? $voucher->date->format('Y-m-d') : $request->date;
+            $systemRate = (float) $currency->current_rate; // Current official rate to evaluate IQD equivalent
             
             $description = $request->type === 'receipt' 
                 ? "وەسڵی وەرگرتن (قەبز) #{$voucherNumber} - {$request->notes}"
@@ -93,15 +95,15 @@ class VoucherController extends Controller
             if ($request->type === 'receipt') {
                 // Receipt (قەبز)
                 // Debit: Vault
-                JournalService::record($voucher, $voucher->vault_id, $currency->id, $voucher->amount, 0, $description, $voucher->date, $systemRate, $branchId);
+                JournalService::record($voucher, $voucher->vault_id, $currency->id, $voucherAmount, 0.0, $description, $voucherDate, $systemRate, $branchId);
                 // Credit: Client/Revenue
-                JournalService::record($voucher, $voucher->account_id, $currency->id, 0, $voucher->amount, $description, $voucher->date, $systemRate, $branchId);
+                JournalService::record($voucher, $voucher->account_id, $currency->id, 0.0, $voucherAmount, $description, $voucherDate, $systemRate, $branchId);
             } else {
                 // Payment (سەرف)
                 // Debit: Client/Expense
-                JournalService::record($voucher, $voucher->account_id, $currency->id, $voucher->amount, 0, $description, $voucher->date, $systemRate, $branchId);
+                JournalService::record($voucher, $voucher->account_id, $currency->id, $voucherAmount, 0.0, $description, $voucherDate, $systemRate, $branchId);
                 // Credit: Vault
-                JournalService::record($voucher, $voucher->vault_id, $currency->id, 0, $voucher->amount, $description, $voucher->date, $systemRate, $branchId);
+                JournalService::record($voucher, $voucher->vault_id, $currency->id, 0.0, $voucherAmount, $description, $voucherDate, $systemRate, $branchId);
             }
 
             $currentBalance = \App\Models\JournalEntry::where('account_id', $voucher->account_id)
