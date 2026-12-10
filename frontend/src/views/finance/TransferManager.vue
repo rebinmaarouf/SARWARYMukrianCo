@@ -198,10 +198,10 @@
               </td>
               <td class="px-8 py-6">
                 <div class="flex items-center justify-center gap-3">
-                  <button @click="printReceipt(t)" class="w-10 h-10 flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all border border-blue-200 shadow-xs">
+                  <button type="button" @click="printReceipt(t)" title="چاپکردنی وەسڵ" class="w-10 h-10 flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white rounded-xl transition-all border border-blue-200 shadow-xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                   </button>
-                  <button @click="deleteTransfer(t.id)" class="w-10 h-10 flex items-center justify-center bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all border border-rose-200 shadow-xs">
+                  <button type="button" v-if="can('delete_records')" @click="deleteTransfer(t.id)" title="پوچەڵکردنەوە و سڕینەوە" class="w-10 h-10 flex items-center justify-center bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all border border-rose-200 shadow-xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                   </button>
                 </div>
@@ -446,6 +446,7 @@ import { ref, onMounted, computed, nextTick } from 'vue'
 import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
+import { triggerSafePrint } from '../../utils/print'
 
 const accounts = ref([])
 const currencies = ref([])
@@ -457,6 +458,11 @@ const selectedTransferToPrint = ref(null)
 const printMode = ref('80mm')
 
 const auth = useAuthStore()
+const can = (permission) => {
+  if (auth.isSuperAdmin) return true
+  const target = permission.toLowerCase()
+  return auth.permissions.some(p => String(p).toLowerCase() === target)
+}
 const sourceType = ref('debt')
 const destType = ref('debt')
 
@@ -554,17 +560,10 @@ async function executePrint(mode) {
   printMode.value = mode
   printingTransfer.value = selectedTransferToPrint.value
   showPrintOptions.value = false
-  
-  // Apply body print class
-  document.body.classList.add(`print-${mode}`)
-  
-  await nextTick()
-  
-  setTimeout(() => {
-    window.print()
+
+  await triggerSafePrint(mode, () => {
     printingTransfer.value = null
-    document.body.classList.remove(`print-${mode}`)
-  }, 350)
+  })
 }
 
 async function deleteTransfer(id) {

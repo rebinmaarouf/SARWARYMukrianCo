@@ -166,6 +166,11 @@ class TransferController extends Controller
 
     public function destroy(Transfer $transfer)
     {
+        $user = auth()->user();
+        if (!$user || ($user->email !== 'rebin.maaruf@gmail.com' && !$user->hasRole('Super Admin') && !$user->can('delete_records'))) {
+            abort(403, 'دەسەڵاتی سڕینەوەی حەواڵەت نییە!');
+        }
+
         if ($transfer->voided_at) {
             return response()->json(['message' => 'ئەم حەواڵەیە پێشتر پوچەڵ کراوەتەوە'], 422);
         }

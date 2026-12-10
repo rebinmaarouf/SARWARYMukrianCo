@@ -197,6 +197,11 @@ class RegistryController extends Controller
      */
     public function destroy(RegistryEntry $registry)
     {
+        $user = auth()->user();
+        if (!$user || ($user->email !== 'rebin.maaruf@gmail.com' && !$user->hasRole('Super Admin') && !$user->can('delete_records') && !$user->can('delete journals'))) {
+            abort(403, 'دەسەڵاتی سڕینەوەی تۆمارت نییە!');
+        }
+
         return DB::transaction(function () use ($registry) {
             $registry->journalEntries->each->delete();
             $registry->delete();

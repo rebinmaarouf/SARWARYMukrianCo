@@ -121,6 +121,11 @@ class VoucherController extends Controller
 
     public function destroy(Voucher $voucher)
     {
+        $user = auth()->user();
+        if (!$user || ($user->email !== 'rebin.maaruf@gmail.com' && !$user->hasRole('Super Admin') && !$user->can('delete_records'))) {
+            abort(403, 'دەسەڵاتی سڕینەوەی پسوڵەت نییە!');
+        }
+
         return DB::transaction(function () use ($voucher) {
             // Delete associated journal entries
             $voucher->journalEntries()->delete();

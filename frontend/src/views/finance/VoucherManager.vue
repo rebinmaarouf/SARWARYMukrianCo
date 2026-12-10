@@ -221,14 +221,14 @@
                 {{ formatNum(v.amount) }} <span class="text-xs">{{ v.currency?.code }}</span>
               </td>
               <td class="px-6 py-4 text-slate-500">{{ formatFullTime(v.created_at) }}</td>
-              <td class="px-6 py-4 flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div class="flex items-center gap-2">
-                  <!-- Print Button -->
-                  <button @click="printInvoice(v)" class="p-2 bg-slate-100 text-slate-600 hover:bg-slate-800 hover:text-white rounded-xl transition-all shadow-xs">
+              <td class="px-6 py-4">
+                <div class="flex items-center justify-center gap-2">
+                  <!-- Print Button (Always visible) -->
+                  <button type="button" @click="printInvoice(v)" title="چاپکردنی پسوڵە" class="p-2.5 bg-slate-100 text-slate-700 hover:bg-slate-900 hover:text-white rounded-xl transition-all shadow-xs border border-slate-200">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                   </button>
-                  <!-- Delete Button -->
-                  <button v-if="can('delete_records') || can('manage_vouchers')" @click="deleteVoucher(v.id)" class="p-2 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all shadow-xs">
+                  <!-- Delete Button (Strictly gated by delete_records) -->
+                  <button type="button" v-if="can('delete_records')" @click="deleteVoucher(v.id)" title="سڕینەوەی پسوڵە" class="p-2.5 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all shadow-xs border border-rose-200">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                   </button>
                 </div>
@@ -366,19 +366,13 @@ import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
 import { normalizeDigits } from '../../utils/numerals'
+import { triggerSafePrint } from '../../utils/print'
 
 const auth = useAuthStore()
 const can = (permission) => {
-  if (!auth.user) return false
-  if (auth.user.email === 'rebin.maaruf@gmail.com') return true
-  const roleName = (typeof auth.user.role === 'object' ? auth.user.role.name : auth.user.role)?.toLowerCase() || ''
-  if (roleName.includes('admin')) return true
-  const hasDirect = auth.user.permissions?.some(p => p.name === permission)
-  if (hasDirect) return true
-  if (typeof auth.user.role === 'object' && auth.user.role.permissions) {
-    return auth.user.role.permissions.some(p => p.name === permission)
-  }
-  return false
+  if (auth.isSuperAdmin) return true
+  const target = permission.toLowerCase()
+  return auth.permissions.some(p => String(p).toLowerCase() === target)
 }
 
 const activeTab = ref('receipt')
@@ -625,19 +619,11 @@ async function deleteVoucher(id) {
   }
 }
 
-import { nextTick } from 'vue'
-
 async function printInvoice(tx) {
   printingTx.value = tx
-  document.body.classList.add('print-a4')
-  
-  await nextTick()
-  
-  setTimeout(() => {
-    window.print()
+  await triggerSafePrint('a4', () => {
     printingTx.value = null
-    document.body.classList.remove('print-a4')
-  }, 350)
+  })
 }
 
 const formatFullTime = (d) => new Date(d).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' })

@@ -448,51 +448,76 @@ onMounted(async () => {
       usdAnchorRate.value = usdItem.current_rate
     }
 
-    // Initialize Pusher Real-Time listeners dynamically
-    const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY || '5f3f1b0d2a7426fbc85b'
+    // Initialize Pusher Real-Time listeners cleanly (Safari-safe lifecycle)
+    const pusherKey = import.meta.env.VITE_PUSHER_APP_KEY
     const pusherCluster = import.meta.env.VITE_PUSHER_APP_CLUSTER || 'eu'
 
-    pusherInstance = new Pusher(pusherKey, {
-      cluster: pusherCluster,
-      forceTLS: true
-    })
-
-    const channel = pusherInstance.subscribe('currency-exchange')
-    channel.bind('transaction-created', (data) => {
-      // Unshift notification
-      notifications.value.unshift({
-        id: Date.now() + Math.random(),
-        title: data.title || 'ئاگادارکردنەوەی نوێ',
-        message: data.message,
-        type: data.type || 'info',
-        time: data.time || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+    if (pusherKey) {
+      Pusher.logToConsole = false
+      pusherInstance = new Pusher(pusherKey, {
+        cluster: pusherCluster,
+        forceTLS: true,
+        enabledTransports: ['ws', 'wss'],
+        disableStats: true,
+        activityTimeout: 120000
       })
-      unreadCount.value++
 
-      // Play soft notification sound (Acoustics from AudioContext)
-      try {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)()
-        const oscillator = audioCtx.createOscillator()
-        const gainNode = audioCtx.createGain()
-        oscillator.connect(gainNode)
-        gainNode.connect(audioCtx.destination)
-        oscillator.type = 'sine'
-        oscillator.frequency.setValueAtTime(587.33, audioCtx.currentTime) // Sound pitch (D5 note)
-        gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime)
-        oscillator.start()
-        oscillator.stop(audioCtx.currentTime + 0.15)
-      } catch (err) {
-        console.warn('Audio feedback failed:', err)
-      }
-    })
+      const channel = pusherInstance.subscribe('currency-exchange')
+      channel.bind('transaction-created', (data) => {
+        notifications.value.unshift({
+          id: Date.now() + Math.random(),
+          title: data.title || 'ئاگادارکردنەوەی نوێ',
+          message: data.message,
+          type: data.type || 'info',
+          time: data.time || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+        })
+        unreadCount.value++
+
+        try {
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)()
+          const oscillator = audioCtx.createOscillator()
+          const gainNode = audioCtx.createGain()
+          oscillator.connect(gainNode)
+          gainNode.connect(audioCtx.destination)
+          oscillator.type = 'sine'
+          oscillator.frequency.setValueAtTime(587.33, audioCtx.currentTime)
+          gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime)
+          oscillator.start()
+          oscillator.stop(audioCtx.currentTime + 0.15)
+        } catch (err) {
+          console.warn('Audio feedback failed:', err)
+        }
+      })
+
+      // Prevent Safari "WebSocket closed due to suspension" console errors on tab hide/reload
+      window.addEventListener('pagehide', handlePusherSuspend)
+      document.addEventListener('visibilitychange', handleVisibilityChange)
+    }
   } catch (e) {
     console.error(e)
   }
 })
 
+const handlePusherSuspend = () => {
+  if (pusherInstance) {
+    try { pusherInstance.disconnect() } catch {}
+  }
+}
+
+const handleVisibilityChange = () => {
+  if (!pusherInstance) return
+  if (document.hidden) {
+    try { pusherInstance.disconnect() } catch {}
+  } else if (pusherInstance.connection?.state === 'disconnected') {
+    try { pusherInstance.connect() } catch {}
+  }
+}
+
 onBeforeUnmount(() => {
   window.removeEventListener('click', closeNotificationDropdown)
   window.removeEventListener('fx-rates-updated', handleExternalFxUpdate)
+  window.removeEventListener('pagehide', handlePusherSuspend)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   if (pusherInstance) {
     pusherInstance.disconnect()
   }
