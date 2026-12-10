@@ -85,7 +85,7 @@ class VoucherController extends Controller
             ]);
 
             $voucherAmount = (float) $voucher->amount;
-            $voucherDate = $voucher->date ? $voucher->date->format('Y-m-d') : $request->date;
+            $voucherDate = (string) $request->date;
             $systemRate = (float) $currency->current_rate; // Current official rate to evaluate IQD equivalent
             
             $description = $request->type === 'receipt' 

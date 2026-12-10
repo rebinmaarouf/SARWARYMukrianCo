@@ -41,8 +41,8 @@
            <span class="text-[9px] font-black uppercase tracking-widest transition-colors block mb-1" :class="activePair.id === p.id ? 'text-blue-100' : 'text-slate-500'">ئاڵوگۆڕی</span>
            <div class="flex items-center justify-center gap-1">
               <span class="text-lg font-black tracking-tighter" :class="activePair.id === p.id ? 'text-white' : 'text-slate-900'">{{ p.primary }}</span>
-              <span class="text-[10px] font-bold text-slate-500">بەرامبەر</span>
-              <span class="text-lg font-black tracking-tighter" :class="activePair.id === p.id ? 'text-blue-200' : 'text-slate-600'">{{ p.secondary }}</span>
+              <span class="text-[10px] font-bold" :class="activePair.id === p.id ? 'text-blue-100' : 'text-slate-400'">بەرامبەر</span>
+              <span class="text-lg font-black tracking-tighter" :class="activePair.id === p.id ? 'text-white' : 'text-slate-600'">{{ p.secondary }}</span>
            </div>
         </div>
       </button>
@@ -51,10 +51,12 @@
     <!-- Trading Interface -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12 no-print">
       
-      <!-- BUY/SELL Unified Panel -->
+      <!-- BUY/SELL Unified Panel (Color-Coded Enterprise Deal Cards) -->
       <div v-for="tradeType in ['buy', 'sell']" :key="tradeType" 
-        :class="['group relative bg-white rounded-[3rem] border p-8 md:p-10 overflow-hidden transition-all duration-500 shadow-sm border-slate-200/80', 
-          tradeType === 'buy' ? 'hover:border-emerald-500/50' : 'hover:border-rose-500/50']">
+        :class="['group relative bg-white rounded-[3rem] border-2 p-8 md:p-10 overflow-hidden transition-all duration-300 shadow-sm', 
+          tradeType === 'buy' ? 'border-emerald-200/90 hover:border-emerald-500 shadow-emerald-950/5' : 'border-rose-200/90 hover:border-rose-500 shadow-rose-950/5']">
+        <!-- Top Color Distinction Bar -->
+        <div class="absolute top-0 left-0 right-0 h-2" :class="tradeType === 'buy' ? 'bg-gradient-to-l from-emerald-500 to-emerald-600' : 'bg-gradient-to-l from-rose-500 to-rose-600'"></div>
         
         <div class="flex justify-between items-center mb-8 relative z-10" dir="rtl">
           <div class="flex items-center gap-4">
@@ -64,8 +66,13 @@
                 <svg v-else class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M20 12H4"/></svg>
              </div>
               <div>
-                <h2 class="text-2xl font-black text-slate-900 tracking-tight uppercase">{{ tradeType === 'buy' ? 'وەرگرتنی دراو لە مشتەری' : 'پێدانی دراو بە مشتەری' }}</h2>
-                <span :class="['text-[10px] font-black uppercase tracking-widest block mt-1', tradeType === 'buy' ? 'text-emerald-700' : 'text-rose-700']">
+                <div class="flex items-center gap-2">
+                  <h2 class="text-2xl font-black text-slate-900 tracking-tight">{{ tradeType === 'buy' ? 'وەرگرتنی دراو لە مشتەری' : 'پێدانی دراو بە مشتەری' }}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black border" :class="tradeType === 'buy' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-rose-600 text-white border-rose-700'">
+                    {{ tradeType === 'buy' ? 'کڕین • BUY' : 'فرۆشتن • SELL' }}
+                  </span>
+                </div>
+                <span :class="['text-[11px] font-black block mt-1', tradeType === 'buy' ? 'text-emerald-700' : 'text-rose-700']">
                    مشتەری {{ activePair.primary }} {{ tradeType === 'buy' ? 'دەدات بە ئێمە' : 'لێمان وەردەگرێت' }}
                 </span>
              </div>
@@ -98,7 +105,14 @@
                 </div>
                 <div class="relative">
                   <input :ref="el => { rateRefs[tradeType] = el }" v-model="forms[tradeType].rate_text" @input="calculate(tradeType, 'rate')" @blur="validateField(tradeType, 'rate')" type="text" inputmode="decimal" dir="ltr"
-                    class="w-full bg-slate-50 border border-slate-200 rounded-3xl p-5 text-3xl font-mono font-black text-blue-600 focus:border-blue-600 outline-none transition-all shadow-xs text-right tabular-nums" />
+                    :class="['w-full bg-slate-50 border-2 rounded-3xl p-5 text-3xl font-mono font-black outline-none transition-all shadow-xs text-right tabular-nums',
+                      Math.abs(getRateDeviation(tradeType)) >= 15 ? 'border-rose-500 text-rose-600 bg-rose-50/40' : (Math.abs(getRateDeviation(tradeType)) >= 3 ? 'border-amber-400 text-amber-700 bg-amber-50/40' : 'border-slate-200 text-blue-600 focus:border-blue-600')]" />
+                </div>
+                <!-- Live Fat-Finger Rate Guard Banner -->
+                <div v-if="Math.abs(getRateDeviation(tradeType)) >= 3" class="px-3.5 py-2 rounded-xl text-[11px] font-black flex items-center justify-between gap-2 border"
+                  :class="Math.abs(getRateDeviation(tradeType)) >= 15 ? 'bg-rose-50 text-rose-700 border-rose-300' : 'bg-amber-50 text-amber-800 border-amber-300'">
+                  <span>⚠️ جیاوازیی نرخ لە بازاڕ: <b class="font-mono" dir="ltr">{{ getRateDeviation(tradeType) > 0 ? '+' : '' }}{{ getRateDeviation(tradeType).toFixed(1) }}%</b></span>
+                  <button type="button" @click="resetToOfficialRate(tradeType)" class="underline font-black">چاککردنەوە</button>
                 </div>
               </div>
               
@@ -145,19 +159,32 @@
              </div>
           </div>
 
-          <!-- Vault & Client Selection -->
+          <!-- Vault & Client Selection + Live Liquidity Guard -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
              <div class="space-y-2">
                 <span class="text-[9px] font-black text-slate-500 uppercase px-3 tracking-widest">پارە بدە لە (سەرچاوە)</span>
                 <select v-model="forms[tradeType].vault_from_id" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-bold text-slate-900 outline-none focus:border-blue-600 transition-all appearance-none">
                    <option v-for="v in vaults" :key="v.id" :value="v.id">{{ v.name }} ({{ v.code }})</option>
                 </select>
+                <!-- Live Outgoing Currency Balance Check -->
+                <div v-if="forms[tradeType].vault_from_id" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[11px] font-black border"
+                  :class="isVaultInsufficient(tradeType) ? 'bg-rose-50 text-rose-700 border-rose-300' : 'bg-slate-50 text-slate-600 border-slate-200'">
+                  <span>باڵانسی بەردەست ({{ getOutgoingCurrency(tradeType) }}):</span>
+                  <span class="font-mono" dir="ltr">{{ formatNum(getOutgoingVaultBalance(tradeType)) }} {{ getOutgoingCurrency(tradeType) }}</span>
+                </div>
+                <div v-if="isVaultInsufficient(tradeType)" class="text-[11px] font-black text-rose-600 px-2">
+                  ⚠️ باڵانسی قاصەکە بەشی ئەم بڕە دەرچووە ناکات!
+                </div>
              </div>
              <div class="space-y-2">
                 <span class="text-[9px] font-black text-slate-500 uppercase px-3 tracking-widest">پارە بخەرە ناو (سندوق)</span>
                 <select v-model="forms[tradeType].vault_to_id" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs font-bold text-slate-900 outline-none focus:border-blue-600 transition-all appearance-none">
                    <option v-for="v in vaults" :key="v.id" :value="v.id">{{ v.name }} ({{ v.code }})</option>
                 </select>
+                <div v-if="forms[tradeType].vault_to_id" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-[11px] font-black bg-emerald-50/70 text-emerald-800 border border-emerald-200">
+                  <span>باڵانسی ئێستا ({{ getIncomingCurrency(tradeType) }}):</span>
+                  <span class="font-mono" dir="ltr">{{ formatNum(getIncomingVaultBalance(tradeType)) }} {{ getIncomingCurrency(tradeType) }}</span>
+                </div>
              </div>
           </div>
 
@@ -232,11 +259,14 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 font-semibold text-slate-700 bg-white">
-            <tr v-for="t in filteredTransactions" :key="t.id" class="group hover:bg-slate-50/90 transition-all border-b border-slate-100 last:border-0">
+            <tr v-for="t in filteredTransactions" :key="t.id" class="group hover:bg-slate-50/90 transition-all border-b border-slate-100 last:border-0" :class="t.reversed_at ? 'bg-amber-50/50 opacity-75' : ''">
               <td class="px-8 py-5">
-                <span class="px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-800 rounded-xl text-xs font-mono font-black transition-colors">
-                  #{{ t.id }}
-                </span>
+                <div class="flex flex-col items-start gap-1">
+                  <span class="px-3 py-1.5 bg-slate-100 border border-slate-200 text-slate-800 rounded-xl text-xs font-mono font-black transition-colors">
+                    #{{ t.id }}
+                  </span>
+                  <span v-if="t.reversed_at" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300" :title="t.reversal_reason || 'قەیدی پێچەوانە'">پووچەڵکراوە ↺</span>
+                </div>
               </td>
               <td class="px-8 py-5 text-slate-600 font-bold text-xs">{{ formatFullTime(t.created_at) }}</td>
               <td class="px-8 py-5 text-center">
@@ -249,21 +279,25 @@
                    <span v-if="t.client_name || t.account?.name" class="text-slate-900 font-bold text-sm">{{ t.client_name || t.account?.name }}</span>
                    <span v-else class="inline-flex items-center w-fit px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">نەقد (قاصە)</span>
                    <span v-if="t.account?.code" class="text-[10px] text-slate-500 font-mono font-black uppercase mt-0.5">{{ t.account?.code }}</span>
+                   <span v-if="t.reversed_at && t.reversal_reason" class="text-[10px] text-amber-700 font-bold mt-0.5">{{ t.reversal_reason }}</span>
                 </div>
               </td>
               <td class="px-8 py-5">
                 <div class="flex flex-col items-end w-fit" dir="ltr">
-                   <span class="text-slate-900 font-mono font-black text-lg tracking-tight tabular-nums">{{ formatNum(t.primary_amount) }} <span class="text-xs font-bold text-blue-600">{{ t.primary_currency }}</span></span>
-                   <span class="text-xs text-slate-500 font-mono font-bold tabular-nums">{{ formatNum(t.secondary_amount) }} {{ t.secondary_currency }}</span>
+                   <span class="font-mono font-black text-lg tracking-tight tabular-nums" :class="t.reversed_at ? 'line-through text-slate-400' : 'text-slate-900'">{{ formatNum(t.primary_amount) }} <span class="text-xs font-bold text-blue-600">{{ t.primary_currency }}</span></span>
+                   <span class="text-xs text-slate-500 font-mono font-bold tabular-nums" :class="t.reversed_at ? 'line-through' : ''">{{ formatNum(t.secondary_amount) }} {{ t.secondary_currency }}</span>
                 </div>
               </td>
               <td class="px-8 py-5 text-center font-black text-slate-800 font-mono text-sm tabular-nums">{{ formatNum(t.rate) }}</td>
-              <td class="px-8 py-5 text-left flex items-center justify-end gap-4">
-                 <span class="font-black text-lg font-mono tabular-nums" dir="ltr" :class="t.profit > 0 ? 'text-emerald-600' : (t.profit < 0 ? 'text-rose-600' : 'text-slate-500')">
+              <td class="px-8 py-5 text-left flex items-center justify-end gap-3">
+                 <span class="font-black text-lg font-mono tabular-nums" dir="ltr" :class="t.reversed_at ? 'line-through text-slate-400' : (t.profit > 0 ? 'text-emerald-600' : (t.profit < 0 ? 'text-rose-600' : 'text-slate-500'))">
                     {{ t.profit > 0 ? '+' : '' }}{{ formatNum(t.profit) }} <span class="text-xs">{{ t.secondary_currency }}</span>
                  </span>
                  <button type="button" @click="printInvoice(t)" class="p-2 hover:bg-slate-100 rounded-xl text-slate-500 hover:text-slate-900 transition-all" title="چاپکردنی وەسڵ">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                 </button>
+                 <button type="button" v-if="!t.reversed_at" @click="reverseTransaction(t)" class="p-2 bg-amber-50 hover:bg-amber-600 rounded-xl text-amber-700 hover:text-white border border-amber-200 transition-all" title="قەیدی پێچەوانە (IUAS Reversal)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
                  </button>
                  <button type="button" v-if="authStore.isSuperAdmin || authStore?.permissions?.includes('delete_records') || authStore?.permissions?.includes('delete journals')" @click="deleteTransaction(t)" class="p-2 hover:bg-rose-50 rounded-xl text-slate-500 hover:text-rose-600 transition-all" title="سڕینەوەی مامەڵە">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -499,6 +533,7 @@ import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
 import { triggerSafePrint } from '../../utils/print'
+import { promptIuasReversal } from '../../utils/currencyGuard'
 
 const authStore = useAuthStore()
 const rawCurrencies = ref([])
@@ -839,9 +874,49 @@ function selectAccount(acc, type) {
   showResults.value = null
 }
 
+function getRateDeviation(type) {
+  const sysRate = activePair.value.primary === 'IQD' ? (usdRate.value * 100) : getSystemRate()
+  const typedRate = parseFloat(String(forms.value[type]?.rate_text || '').replace(/,/g, ''))
+  if (!sysRate || sysRate <= 0 || isNaN(typedRate) || typedRate <= 0) return 0
+  return ((typedRate - sysRate) / sysRate) * 100
+}
+
+function getOutgoingCurrency(type) {
+  return type === 'buy' ? activePair.value.secondary : activePair.value.primary
+}
+
+function getIncomingCurrency(type) {
+  return type === 'buy' ? activePair.value.primary : activePair.value.secondary
+}
+
+function getVaultCurrencyBalance(vaultId, currencyCode) {
+  const v = vaults.value.find(a => a.id === vaultId)
+  if (!v || !Array.isArray(v.balances)) return 0
+  const b = v.balances.find(x => String(x.currency_code).toUpperCase() === String(currencyCode).toUpperCase())
+  return b ? Number(b.amount) || 0 : 0
+}
+
+function getOutgoingVaultBalance(type) {
+  return getVaultCurrencyBalance(forms.value[type].vault_from_id, getOutgoingCurrency(type))
+}
+
+function getIncomingVaultBalance(type) {
+  return getVaultCurrencyBalance(forms.value[type].vault_to_id, getIncomingCurrency(type))
+}
+
+function isVaultInsufficient(type) {
+  const f = forms.value[type]
+  const outAmount = type === 'buy'
+    ? (parseFloat(String(f.secondary_text || '').replace(/,/g, '')) || 0)
+    : (parseFloat(String(f.primary_text || '').replace(/,/g, '')) || 0)
+  if (outAmount <= 0) return false
+  return outAmount > getOutgoingVaultBalance(type) + 0.0001
+}
+
 async function submitTrade(type) {
   const f = forms.value[type]
   const primaryAmount = parseFloat(f.primary_text.replace(/,/g, ''))
+  const secondaryAmount = parseFloat(f.secondary_text.replace(/,/g, ''))
   const rate = parseFloat(f.rate_text.replace(/,/g, ''))
   
   if (isNaN(primaryAmount) || primaryAmount <= 0) {
@@ -852,6 +927,66 @@ async function submitTrade(type) {
     Swal.fire({ icon: 'error', title: 'هەڵە', text: 'نرخی گۆڕینەوە دەبێت گەورەتر بێت لە سفر!', background: '#0f172a', color: '#fff' })
     return
   }
+
+  // Enterprise Deal-Ticket Confirmation + Fat-Finger Rate / Loss / Vault Guard
+  const devPct = getRateDeviation(type)
+  const absDev = Math.abs(devPct)
+  const warnings = []
+  if (absDev >= 15) {
+    warnings.push(`⚠️ هۆشداریی توند (Fat-Finger): نرخەکەت ${absDev.toFixed(1)}% دوورە لە نرخی فەرمیی سیستم! تکایە دڵنیابە سفرێکت بە هەڵە زیاد یان کەم نەکردووە.`)
+  } else if (absDev >= 3) {
+    warnings.push(`ئاگاداری نرخ: نرخی داخڵکراو ${devPct > 0 ? '+' : ''}${devPct.toFixed(1)}% جیاوازە لە نرخی فەرمیی ڕۆژ.`)
+  }
+  if (f.profit < 0) {
+    warnings.push(`ئاگاداری زەرەر: ئەم مامەڵەیە بە جیاوازی (${formatNum(f.profit)} ${activePair.value.secondary}) بە زەرەر تۆمار دەبێت!`)
+  }
+  if (isVaultInsufficient(type)) {
+    warnings.push(`کەمیی باڵانسی قاصە: باڵانسی ${getOutgoingCurrency(type)} لە سندوقەکەدا (${formatNum(getOutgoingVaultBalance(type))}) لە بڕی دەرچوو کەمترە!`)
+  }
+
+  const inAmount = type === 'buy' ? primaryAmount : secondaryAmount
+  const inCurr = getIncomingCurrency(type)
+  const outAmount = type === 'buy' ? secondaryAmount : primaryAmount
+  const outCurr = getOutgoingCurrency(type)
+  const hasWarn = warnings.length > 0
+  const accent = type === 'buy' ? '#059669' : '#e11d48'
+
+  const ticketConfirm = await Swal.fire({
+    title: hasWarn ? '⚠️ تکایە پێش جێبەجێکردن دڵنیابەرەوە!' : (type === 'buy' ? 'پشتڕاستکردنەوەی کڕینی دراو (BUY)' : 'پشتڕاستکردنەوەی فرۆشتنی دراو (SELL)'),
+    html: `
+      <div dir="rtl" style="text-align:right;font-family:inherit;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+          <div style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:16px;padding:12px;text-align:center;">
+            <div style="font-size:11px;font-weight:800;color:#047857;">📥 دەچێتە ناو قاصە (+)</div>
+            <div dir="ltr" style="font-size:20px;font-weight:900;color:#065f46;font-family:monospace;margin-top:4px;">+${formatNum(inAmount)} ${inCurr}</div>
+          </div>
+          <div style="background:#fff1f2;border:1.5px solid #f43f5e;border-radius:16px;padding:12px;text-align:center;">
+            <div style="font-size:11px;font-weight:800;color:#be123c;">📤 دەردەچێت لە قاصە (-)</div>
+            <div dir="ltr" style="font-size:20px;font-weight:900;color:#9f1239;font-family:monospace;margin-top:4px;">-${formatNum(outAmount)} ${outCurr}</div>
+          </div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 14px;font-size:12px;font-weight:800;color:#0f172a;display:flex;justify-content:space-between;">
+          <span style="color:#64748b;">نرخی گۆڕینەوە:</span>
+          <span dir="ltr" style="font-family:monospace;">${formatNum(rate)}</span>
+        </div>
+        ${hasWarn ? `
+          <div style="margin-top:12px;padding:12px;border-radius:14px;background:#fef2f2;border:2px solid #ef4444;color:#991b1b;font-size:12px;font-weight:800;line-height:1.7;">
+            ${warnings.map(w => `<div>• ${w}</div>`).join('')}
+          </div>` : ''}
+      </div>
+    `,
+    icon: hasWarn ? 'warning' : 'question',
+    showCancelButton: true,
+    confirmButtonText: hasWarn ? 'بەڵێ دڵنیام، جێبەجێی بکە' : 'بەڵێ، تۆماری بکە ✓',
+    cancelButtonText: 'پاشگەزبوونەوە و گۆڕین',
+    confirmButtonColor: hasWarn ? '#dc2626' : accent,
+    cancelButtonColor: '#64748b',
+    focusCancel: hasWarn,
+    background: '#ffffff',
+    color: '#0f172a',
+    customClass: { popup: 'rounded-[2rem] border border-slate-200 shadow-2xl', title: 'font-black text-xl' },
+  })
+  if (!ticketConfirm.isConfirmed) return
   
   loading.value = true
   try {
@@ -863,7 +998,7 @@ async function submitTrade(type) {
       secondary_currency: activePair.value.secondary,
       primary_amount: primaryAmount,
       rate: rate,
-      secondary_amount: parseFloat(f.secondary_text.replace(/,/g, '')),
+      secondary_amount: secondaryAmount,
       vault_from_id: f.vault_from_id,
       vault_to_id: f.vault_to_id,
       client_name: f.client_name
@@ -871,6 +1006,7 @@ async function submitTrade(type) {
     const { data } = await axios.post('/exchanges', payload)
     transactions.value.unshift(data)
     f.primary_text = ''; f.secondary_text = ''; f.profit = 0; f.rate_vs_usd = ''
+    axios.get('/accounts?per_page=1000').then(r => { accounts.value = r.data.data || r.data }).catch(() => {})
     Swal.fire({ icon: 'success', title: 'تۆمارکرا', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false, background: '#10b981', color: '#fff' })
   } catch (e) {
     let errorHtml = 'تۆمار نەکرا'
@@ -894,6 +1030,24 @@ async function submitTrade(type) {
       }
     })
   } finally { loading.value = false }
+}
+
+async function reverseTransaction(tx) {
+  const { confirmed, reason } = await promptIuasReversal(Swal, {
+    reference: `ئاڵوگۆڕی #TX-${tx.id}`,
+    summary: `${tx.type === 'buy' ? 'کڕین' : 'فرۆشتن'} | ${formatNum(tx.primary_amount)} ${tx.primary_currency} ↔ ${formatNum(tx.secondary_amount)} ${tx.secondary_currency}`,
+  })
+  if (!confirmed) return
+  try {
+    const { data } = await axios.post(`/exchanges/${tx.id}/reverse`, { reason })
+    const idx = transactions.value.findIndex(item => item.id === tx.id)
+    if (idx !== -1 && data.transaction) transactions.value[idx] = data.transaction
+    axios.get('/accounts?per_page=1000').then(r => { accounts.value = r.data.data || r.data }).catch(() => {})
+    Swal.fire({ icon: 'success', title: 'قەیدی پێچەوانە تۆمارکرا', text: data.message, toast: true, position: 'top-end', timer: 3000, showConfirmButton: false })
+  } catch (e) {
+    const msg = e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(' ') || 'نەتوانرا پێچەوانە بکرێتەوە'
+    Swal.fire({ icon: 'error', title: 'هەڵە', text: msg })
+  }
 }
 
 async function deleteTransaction(tx) {

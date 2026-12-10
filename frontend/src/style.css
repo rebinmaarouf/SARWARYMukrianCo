@@ -2,6 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Global Enterprise Sorani Kurdish Fintech Typography (Light & Dark Mode) */
+@layer base {
+  html,
+  body {
+    font-family: 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Institutional tabular numeric alignment for ledgers, FX rates & inputs */
+  .font-mono,
+  input[type="number"],
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Preserve clean Kurdish connected glyphs (avoid letter-spacing disconnecting RTL script) */
+  [dir="rtl"] h1,
+  [dir="rtl"] h2,
+  [dir="rtl"] h3,
+  [dir="rtl"] p,
+  [dir="rtl"] label,
+  [dir="rtl"] button,
+  [dir="rtl"] span,
+  [dir="rtl"] td,
+  [dir="rtl"] th {
+    letter-spacing: 0 !important;
+  }
+}
+
 /* Global Print-only Container Support */
 .print-only-container {
   display: none !important;

@@ -53,6 +53,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('currencies/update-rate', [CurrencyController::class, 'updateRate']);
     Route::post('currencies/sync-anchor', [CurrencyController::class, 'syncAnchor']);
     Route::apiResource('currencies', CurrencyController::class);
+    Route::post('exchanges/{transaction}/reverse', [ExchangeController::class, 'reverse']);
     Route::apiResource('exchanges', ExchangeController::class);
     Route::get('journals', [JournalController::class, 'index']);
     Route::get('journals/{id}', [JournalController::class, 'show']);

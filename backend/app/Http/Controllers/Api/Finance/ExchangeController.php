@@ -15,7 +15,7 @@ class ExchangeController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Transaction::with(['account', 'user', 'vault_from', 'vault_to', 'branch'])->latest();
+        $query = Transaction::with(['account', 'user', 'vault_from', 'vault_to', 'branch', 'reversedByUser'])->latest();
 
         if ($request->has('from') && $request->has('to')) {
             $query->whereBetween('created_at', [$request->from, $request->to]);
@@ -39,6 +39,7 @@ class ExchangeController extends Controller
     {
         $query = Transaction::where('primary_currency', $primaryCurrency)
             ->whereNull('deleted_at')
+            ->whereNull('reversed_at')
             ->orderBy('id', 'asc');
 
         if ($limitToId) {
@@ -378,6 +379,36 @@ class ExchangeController extends Controller
     public function show($id)
     {
         return response()->json(Transaction::with(['account', 'user', 'vault_from', 'vault_to'])->findOrFail($id));
+    }
+
+    /**
+     * IUAS-compliant Reversal Entry (قەیدی پێچەوانە) for an FX Exchange Transaction.
+     */
+    public function reverse(Request $request, Transaction $transaction)
+    {
+        if ($transaction->reversed_at) {
+            return response()->json(['message' => 'ئەم ئاڵوگۆڕە پێشتر پێچەوانە کراوەتەوە (پووچەڵکراوە).'], 422);
+        }
+
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:500',
+        ]);
+        $reason = trim((string) ($validated['reason'] ?? '')) ?: 'هەڵەی نرخ یان بڕی ئاڵوگۆڕ';
+
+        return DB::transaction(function () use ($transaction, $reason) {
+            JournalService::reverseModel($transaction, "ئاڵوگۆڕی #TX-{$transaction->id}", $reason);
+
+            $transaction->update([
+                'reversed_at' => now(),
+                'reversed_by' => auth()->id(),
+                'reversal_reason' => $reason,
+            ]);
+
+            return response()->json([
+                'message' => 'قەیدی پێچەوانە بۆ ئاڵوگۆڕەکە بە سەرکەوتوویی تۆمارکرا.',
+                'transaction' => $transaction->fresh(['account', 'user', 'vault_from', 'vault_to', 'branch', 'reversedByUser']),
+            ]);
+        });
     }
 
     public function destroy($id)
