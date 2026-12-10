@@ -35,7 +35,7 @@ const routes = [
         path: 'currencies',
         name: 'Currencies',
         component: () => import('../views/finance/CurrencyManager.vue'),
-        meta: { requiresSuperAdmin: true }
+        meta: { permission: 'manage_currencies' }
       },
       {
         path: 'account-statement',

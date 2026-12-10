@@ -100,7 +100,7 @@
           </router-link>
         </template>
 
-        <template v-if="auth.isSuperAdmin">
+        <template v-if="canManageCurrencies">
           <div v-if="!isCollapsed" class="pt-6 pb-1.5 px-6 text-[10px] font-black text-slate-600 uppercase tracking-widest">Configuration</div>
           <div v-else class="h-px bg-white/5 my-4 mx-4"></div>
 
@@ -138,8 +138,8 @@
                 
                 <div class="h-6 w-px bg-slate-200 mx-1"></div>
 
-                 <!-- Global Master USD Anchor Live Pill (Editable for Super Admin, Read-Only Live Ticker for Staff) -->
-                 <button v-if="auth.isSuperAdmin" @click="openQuickRateModal" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/20 rounded-xl transition-all group shadow-xs" title="گۆڕینی نرخی ناوەندیی ١٠٠ دۆلار بۆ هەموو سیستەم (تەنها Super Admin)">
+                 <!-- Global Master USD Anchor Live Pill (Editable for authorized FX managers, Read-Only Live Ticker for others) -->
+                 <button v-if="canManageCurrencies" @click="openQuickRateModal" class="hidden md:flex items-center gap-2 px-3.5 py-2 bg-emerald-50 dark:bg-emerald-500/10 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/20 rounded-xl transition-all group shadow-xs" title="گۆڕینی نرخی ناوەندیی ١٠٠ دۆلار بۆ هەموو سیستەم">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span class="flex flex-col items-start text-right">
                        <span class="text-[8px] font-black text-emerald-700 dark:text-emerald-400 uppercase leading-none mb-0.5">نرخی ١٠٠ دۆلار</span>
@@ -257,8 +257,8 @@
        <!-- Subtle Background Bloom -->
        <div class="fixed bottom-0 right-0 w-[50vw] h-[50vh] bg-emerald-500/5 blur-[120px] rounded-full pointer-events-none -z-10"></div>
 
-       <!-- Quick Master USD Anchor Modal (Super Admin Only) -->
-       <div v-if="auth.isSuperAdmin && showQuickRateModal" @click.self="showQuickRateModal = false" class="fixed inset-0 z-[200] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4" dir="rtl">
+       <!-- Quick Master USD Anchor Modal -->
+       <div v-if="canManageCurrencies && showQuickRateModal" @click.self="showQuickRateModal = false" class="fixed inset-0 z-[200] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4" dir="rtl">
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-[2.5rem] w-full max-w-md p-8 shadow-2xl space-y-6">
              <div class="flex items-center justify-between">
                 <div>
@@ -290,13 +290,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { useRouter, useRoute } from 'vue-router'
 import axios from '../plugins/axios'
 import Pusher from 'pusher-js'
 
 const auth = useAuthStore()
+const canManageCurrencies = computed(() => auth.isSuperAdmin || auth.permissions.includes('manage_currencies'))
 const router = useRouter()
 const route = useRoute()
 const isCollapsed = ref(false)
@@ -341,7 +342,7 @@ const savingQuickRate = ref(false)
 const formatHeaderNum = (val) => new Intl.NumberFormat().format(val || 0)
 
 const openQuickRateModal = () => {
-  if (!auth.isSuperAdmin) return
+  if (!canManageCurrencies.value) return
   quickUsd100Input.value = Math.round((usdAnchorRate.value || 1500) * 100)
   showQuickRateModal.value = true
 }

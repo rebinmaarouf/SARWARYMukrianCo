@@ -10,11 +10,22 @@ use Illuminate\Http\Request;
 
 class CurrencyController extends Controller
 {
+    private function ensureCanManageCurrencies(Request $request)
+    {
+        $user = $request->user();
+        if (
+            !$user ||
+            (!$user->hasRole('Super Admin') && $user->email !== 'rebin.maaruf@gmail.com' && !$user->can('manage_currencies'))
+        ) {
+            abort(403, 'دەسەڵاتی ڕێکخستن و گۆڕینی نرخی دراوەکانت نییە.');
+        }
+    }
+
     private function ensureSuperAdmin(Request $request)
     {
         $user = $request->user();
         if (!$user || (!$user->hasRole('Super Admin') && $user->email !== 'rebin.maaruf@gmail.com')) {
-            abort(403, 'تەنها بەڕێوەبەری گشتی (Super Admin) مافی دەستکاریکردنی نرخ و دراوەکانی هەیە.');
+            abort(403, 'تەنها بەڕێوەبەری گشتی (Super Admin) مافی سڕینەوەی دراوەکانی هەیە.');
         }
     }
 
@@ -31,7 +42,7 @@ class CurrencyController extends Controller
      */
     public function store(Request $request)
     {
-        $this->ensureSuperAdmin($request);
+        $this->ensureCanManageCurrencies($request);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -57,7 +68,7 @@ class CurrencyController extends Controller
      */
     public function update(Request $request, Currency $currency)
     {
-        $this->ensureSuperAdmin($request);
+        $this->ensureCanManageCurrencies($request);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -72,7 +83,7 @@ class CurrencyController extends Controller
 
     public function updateRate(Request $request)
     {
-        $this->ensureSuperAdmin($request);
+        $this->ensureCanManageCurrencies($request);
 
         $validated = $request->validate([
             'to' => 'required|string|exists:currencies,code',
@@ -115,7 +126,7 @@ class CurrencyController extends Controller
      */
     public function syncAnchor(Request $request)
     {
-        $this->ensureSuperAdmin($request);
+        $this->ensureCanManageCurrencies($request);
 
         $validated = $request->validate([
             'usd_rate' => 'required|numeric|min:1',
