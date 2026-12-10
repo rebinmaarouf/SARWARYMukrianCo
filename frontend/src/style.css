@@ -6,11 +6,10 @@
 @layer base {
   html,
   body {
-    font-family: 'Vazirmatn', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Noto Kufi Arabic', ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   /* Institutional tabular numeric alignment for ledgers, FX rates & inputs */

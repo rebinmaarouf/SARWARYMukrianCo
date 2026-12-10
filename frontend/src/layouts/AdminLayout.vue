@@ -526,14 +526,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.nav-link { 
+.nav-link {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
+  gap: 0.875rem;
+  padding: 0.72rem 1rem;
   border-radius: 1rem;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  color: #64748b;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #94a3b8;
   border: 1px solid transparent;
 }
 .nav-link:hover {
