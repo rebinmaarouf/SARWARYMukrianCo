@@ -2,9 +2,9 @@
   <div class="p-2 md:p-8 lg:p-10 space-y-4 md:space-y-8 max-w-[1900px] mx-auto pb-40 text-slate-900 font-sans" dir="rtl">
     
     <!-- PREMIUM SYSTEM HEADER (The Global Terminal) -->
-    <header class="bg-white p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm relative overflow-hidden flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
-      <div class="hidden dark:block absolute -left-16 -top-16 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute inset-0 bg-gradient-to-l from-emerald-500/[0.06] to-transparent pointer-events-none"></div>
+    <header class="bg-white p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 border-t-4 border-t-blue-600 dark:border-t-sky-400/70 shadow-sm relative overflow-hidden flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+      <div class="hidden dark:block absolute -left-16 -top-16 w-64 h-64 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute inset-0 bg-gradient-to-l from-blue-500/[0.04] to-transparent pointer-events-none"></div>
       
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative z-10 w-full">
         <!-- Branded Logo Box -->
@@ -77,17 +77,23 @@
           <p class="text-[11px] text-slate-500 font-bold mt-4 relative z-10">تێچووی کارکردن و بەڕێوەبردن</p>
        </div>
 
-       <!-- Net Profit (USD) -->
-       <div class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-6 md:p-8 rounded-[2rem] shadow-emerald-700/25 shadow-xl text-white flex flex-col justify-between border border-emerald-400/25 relative overflow-hidden">
-          <div class="absolute -left-8 -bottom-8 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+       <!-- Net Profit (USD) — Luxury DoLab Royal-Sapphire Glass Card -->
+       <div class="bg-gradient-to-br from-[#0F1E54] via-[#132668] to-[#09143B] p-6 md:p-8 rounded-[2rem] shadow-xl shadow-blue-950/30 text-white flex flex-col justify-between border border-blue-400/25 relative overflow-hidden">
+          <div class="absolute -left-10 -top-10 w-40 h-40 bg-cyan-400/25 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
           <div class="relative z-10">
-            <span class="text-xs font-extrabold text-emerald-100 block mb-2">قازانجی گشتیی خەمڵێنراو</span>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-extrabold text-sky-200/90">قازانجی گشتیی خەمڵێنراو</span>
+              <span class="w-10 h-10 rounded-full bg-cyan-400/15 border-2 border-cyan-300/40 text-cyan-300 flex items-center justify-center shadow-[0_0_20px_rgba(56,189,248,0.28)]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+              </span>
+            </div>
             <div class="flex items-baseline gap-1.5" dir="ltr">
-               <span class="text-xl font-black text-emerald-200">$</span>
-               <h3 class="text-4xl md:text-5xl font-black font-mono break-all">{{ formatNum(stats.summary?.net_profit_usd) }}</h3>
+               <span class="text-2xl font-black text-emerald-400">$</span>
+               <h3 class="text-4xl md:text-5xl font-black font-mono text-white break-all">{{ formatNum(stats.summary?.net_profit_usd) }}</h3>
             </div>
           </div>
-          <p class="text-[11px] font-bold mt-4 text-emerald-100/90 relative z-10">بەپێی بەهای گشتیی دراوەکان</p>
+          <p class="text-[11px] font-bold mt-4 text-sky-200/75 relative z-10">بەپێی بەهای گشتیی دراوەکان</p>
        </div>
 
        <!-- Period Toggles (Quick Select) -->
@@ -95,7 +101,7 @@
           <h4 class="text-[11px] font-extrabold text-slate-600 mb-1 text-center">ماوەی کاتیی داتاکان</h4>
           <button v-for="p in ['7d', '30d', '1y']" :key="p" @click="changePeriod(p)"
             class="w-full py-3 rounded-xl text-xs font-extrabold transition-all"
-            :class="filters.period === p ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'">
+            :class="filters.period === p ? 'bg-gradient-to-l from-blue-600 to-indigo-600 text-white border border-blue-400/30 shadow-lg shadow-blue-600/25' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'">
             {{ p === '7d' ? '٧ ڕۆژی ڕابردوو' : p === '30d' ? '٣٠ ڕۆژی ڕابردوو' : '١ ساڵی ڕابردوو' }}
           </button>
        </div>
@@ -253,7 +259,7 @@
        <!-- Fast Command Center -->
        <div class="bg-white rounded-[3rem] p-8 border border-slate-200/80 shadow-sm space-y-4">
           <h4 class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-6 px-2">کردارە خێراکان</h4>
-          <router-link to="/admin/registry" class="flex items-center justify-between p-6 bg-emerald-600 rounded-3xl text-white font-black shadow-lg shadow-emerald-600/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
+          <router-link to="/admin/registry" class="flex items-center justify-between p-6 bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border border-blue-400/30 rounded-3xl text-white font-black shadow-lg shadow-blue-600/25 hover:scale-[1.02] active:scale-[0.98] transition-all">
              <span>تۆمارکردنی مامەڵە</span>
              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
           </router-link>

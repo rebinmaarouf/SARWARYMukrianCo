@@ -94,9 +94,10 @@
        </div>
 
        <!-- Net Profit Card (Master Analytics) -->
-       <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 dark:from-slate-950 dark:to-slate-900 rounded-[2.5rem] border-2 border-emerald-500/30 p-8 relative overflow-hidden group shadow-xl shadow-emerald-700/15 text-white">
+       <div class="bg-gradient-to-br from-[#0F1E54] via-[#132668] to-[#09143B] rounded-[2.5rem] border border-blue-400/25 p-8 relative overflow-hidden group shadow-xl shadow-blue-950/25 text-white">
+          <div class="absolute -left-10 -top-10 w-40 h-40 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
           <div class="flex justify-between items-center mb-8 relative z-10">
-             <div class="w-14 h-14 rounded-[1.2rem] bg-white/15 dark:bg-emerald-500 text-white dark:text-slate-950 flex items-center justify-center shadow-md">
+             <div class="w-14 h-14 rounded-[1.2rem] bg-cyan-400/15 border border-cyan-300/30 text-cyan-300 flex items-center justify-center shadow-md">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
              </div>
              <div class="text-right">
