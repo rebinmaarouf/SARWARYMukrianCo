@@ -7,7 +7,7 @@
       
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative z-10 w-full">
         <!-- Branded Logo Box -->
-        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-[1.4rem] border-2 border-emerald-100 flex items-center justify-center p-2.5 shadow-sm relative shrink-0">
+        <div class="sarwary-logo-box w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-[1.4rem] border-2 border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center p-2.5 shadow-md shadow-emerald-600/10 relative shrink-0">
            <img src="/logo.png" class="max-w-full max-h-full object-contain" alt="Logo" />
            
            <!-- Red Bell Indicator -->
@@ -75,15 +75,16 @@
        </div>
 
        <!-- Net Profit (USD) -->
-       <div class="bg-gradient-to-br from-emerald-600 to-emerald-700 p-6 md:p-8 rounded-[2rem] shadow-emerald-700/20 shadow-xl text-white flex flex-col justify-between border border-emerald-500/30">
-          <div>
+       <div class="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 p-6 md:p-8 rounded-[2rem] shadow-emerald-700/25 shadow-xl text-white flex flex-col justify-between border border-emerald-400/25 relative overflow-hidden">
+          <div class="absolute -left-8 -bottom-8 w-36 h-36 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="relative z-10">
             <span class="text-xs font-extrabold text-emerald-100 block mb-2">قازانجی گشتیی خەمڵێنراو</span>
             <div class="flex items-baseline gap-1.5" dir="ltr">
                <span class="text-xl font-black text-emerald-200">$</span>
                <h3 class="text-4xl md:text-5xl font-black font-mono break-all">{{ formatNum(stats.summary?.net_profit_usd) }}</h3>
             </div>
           </div>
-          <p class="text-[11px] font-bold mt-4 text-emerald-100">بەپێی بەهای گشتیی دراوەکان</p>
+          <p class="text-[11px] font-bold mt-4 text-emerald-100/90 relative z-10">بەپێی بەهای گشتیی دراوەکان</p>
        </div>
 
        <!-- Period Toggles (Quick Select) -->
