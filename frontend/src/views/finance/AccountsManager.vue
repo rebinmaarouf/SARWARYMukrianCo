@@ -6,11 +6,15 @@
         <h1 class="text-3xl font-black text-slate-900 tracking-tight">بەڕێوەبردنی حیسابات</h1>
         <p class="text-slate-500 font-medium mt-1">لیستی هەموو قاسەکان، وەکیلەکان، و مەسروفاتەکان لە یەک خشتەدا</p>
       </div>
-      <button @click="showCreateModal = true"
+      <button v-if="can('create accounts')" @click="showCreateModal = true"
         class="px-8 py-4 bg-emerald-600 text-white font-black rounded-2xl shadow-lg shadow-emerald-600/10 hover:bg-emerald-700 active:scale-95 transition-all flex items-center gap-3">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
         زیادکردنی حیسابی نوێ
       </button>
+      <div v-else class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-black">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        تەنها بینین و کەشف حساب
+      </div>
     </div>
 
     <!-- Stats Row (Mini) -->
@@ -97,12 +101,12 @@
                   </router-link>
                   
                   <!-- Edit Button -->
-                  <button v-if="can('MANAGE ACCOUNTS')" @click="openEditModal(account)" class="p-2.5 bg-blue-50 text-blue-700 rounded-xl hover:bg-blue-600 hover:text-white transition-all border border-blue-200 shadow-xs">
+                  <button v-if="can('edit accounts')" @click="openEditModal(account)" class="p-2.5 bg-blue-50 text-blue-700 rounded-xl hover:bg-blue-600 hover:text-white transition-all border border-blue-200 shadow-xs" title="دەستکاریکردن">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                   </button>
 
                   <!-- Delete Button -->
-                  <button v-if="can('DELETE RECORDS')" @click="deleteAccount(account.id)" class="p-2.5 bg-rose-50 text-rose-700 rounded-xl hover:bg-rose-600 hover:text-white transition-all border border-rose-200 shadow-xs">
+                  <button v-if="can('delete accounts')" @click="deleteAccount(account.id)" class="p-2.5 bg-rose-50 text-rose-700 rounded-xl hover:bg-rose-600 hover:text-white transition-all border border-rose-200 shadow-xs" title="سڕینەوە">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                   </button>
                 </div>
@@ -198,24 +202,12 @@ const auth = useAuthStore()
 const can = (permission) => {
   if (!auth.user) return false
   
-  // 0. Master Override (The Owner/Super Admin)
-  if (auth.user.email === 'rebin.maaruf@gmail.com') return true
+  // 0. Master Override (Super Admin)
+  if (auth.isSuperAdmin) return true
 
-  const roleName = (typeof auth.user.role === 'object' ? auth.user.role.name : auth.user.role)?.toLowerCase() || ''
-  
-  // 1. Admin Role check
-  if (roleName.includes('admin')) return true
-  
-  // 2. Direct/Special Permissions check
-  const hasDirect = auth.user.permissions?.some(p => p.name === permission)
-  if (hasDirect) return true
-
-  // 3. Inherited Role Permissions check
-  if (typeof auth.user.role === 'object' && auth.user.role.permissions) {
-    return auth.user.role.permissions.some(p => p.name === permission)
-  }
-
-  return false
+  // 1. Unified Flattened Spatie Permissions (both direct & role-inherited)
+  const target = permission.toLowerCase()
+  return auth.permissions.some(p => String(p).toLowerCase() === target)
 }
 
 const accounts = ref([])
@@ -236,6 +228,7 @@ const form = ref({
 const typeLabels = {
   vault: 'قاسە/سندوق',
   client: 'کڕیار/وەکیل',
+  customer: 'کڕیار/وەکیل',
   expense: 'مەسروفات',
   equity: 'سەرمایە',
   revenue: 'داهات',

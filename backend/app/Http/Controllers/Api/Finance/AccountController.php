@@ -70,10 +70,34 @@ class AccountController extends Controller
     }
 
     /**
+     * Check whether the authenticated user is Super Admin or holds a specific granular permission.
+     */
+    private function authorizeAccountAction(string $permission): void
+    {
+        $user = auth()->user();
+        if (!$user) {
+            abort(401, 'Unauthorized');
+        }
+        if ($user->email === 'rebin.maaruf@gmail.com' || $user->hasRole('Super Admin')) {
+            return;
+        }
+        if (!$user->can($permission)) {
+            $messages = [
+                'create accounts' => 'دەسەڵاتی دروستکردنی حیسابی نوێت نییە!',
+                'edit accounts' => 'دەسەڵاتی دەستکاریکردنی حیسابت نییە!',
+                'delete accounts' => 'دەسەڵاتی سڕینەوەی حیسابت نییە!',
+            ];
+            abort(403, $messages[$permission] ?? 'دەسەڵاتی ئەم کردارەت نییە!');
+        }
+    }
+
+    /**
      * Store a newly created account.
      */
     public function store(Request $request)
     {
+        $this->authorizeAccountAction('create accounts');
+
         $validated = $request->validate([
             'code' => 'nullable|string|unique:accounts,code',
             'name' => 'required|string|max:255|unique:accounts,name',
@@ -118,6 +142,8 @@ class AccountController extends Controller
      */
     public function update(Request $request, Account $account)
     {
+        $this->authorizeAccountAction('edit accounts');
+
         $validated = $request->validate([
             'name' => 'nullable|string|max:255|unique:accounts,name,' . $account->id,
             'type' => 'nullable|in:vault,client,revenue,expense,equity',
@@ -149,6 +175,8 @@ class AccountController extends Controller
      */
     public function destroy(Account $account)
     {
+        $this->authorizeAccountAction('delete accounts');
+
         // Safety check: Don't delete accounts with journal entries
         if ($account->journalEntries()->exists()) {
             return response()->json(['error' => 'ناتوانیت ئەم حسابە بسڕیتەوە چونکە مێژووی مەعامەلاتی هەیە. باشترە ناوی بگۆڕیت.'], 422);
