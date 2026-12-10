@@ -26,6 +26,9 @@ class RegistryEntry extends Model
         'notes',
         'user_id',
         'branch_id',
+        'reversed_at',
+        'reversed_by',
+        'reversal_reason',
     ];
 
     protected $casts = [
@@ -33,6 +36,7 @@ class RegistryEntry extends Model
         'commission_1' => 'decimal:4',
         'commission_2' => 'decimal:4',
         'entry_date' => 'date',
+        'reversed_at' => 'datetime',
     ];
 
     public function currency()
@@ -53,6 +57,11 @@ class RegistryEntry extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reversedByUser()
+    {
+        return $this->belongsTo(User::class, 'reversed_by');
     }
 
     /**

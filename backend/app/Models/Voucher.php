@@ -22,13 +22,17 @@ class Voucher extends Model
         'user_id',
         'date',
         'due_date',
-        'notes'
+        'notes',
+        'reversed_at',
+        'reversed_by',
+        'reversal_reason',
     ];
 
     protected $casts = [
         'date' => 'date',
         'due_date' => 'date',
-        'amount' => 'decimal:4'
+        'amount' => 'decimal:4',
+        'reversed_at' => 'datetime',
     ];
 
     public function currency()
@@ -49,6 +53,11 @@ class Voucher extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reversedByUser()
+    {
+        return $this->belongsTo(User::class, 'reversed_by');
     }
 
     public function branch()

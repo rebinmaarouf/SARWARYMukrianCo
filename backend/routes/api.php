@@ -41,12 +41,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('dashboard/stats', [DashboardController::class, 'getStats']);
 
     // Finance Domain
+    Route::post('registries/{registry}/reverse', [RegistryController::class, 'reverse']);
     Route::apiResource('registries', RegistryController::class);
     Route::get('audit-advanced', [AuditReportController::class, 'getAdvancedAudit']);
     Route::get('audit-advanced/verify', [AuditReportController::class, 'verifyIntegrity']);
     Route::get('smart-analytics', [\App\Http\Controllers\Api\Finance\SmartAnalyticsController::class, 'index']);
     Route::get('accounts/recalculate', [AccountController::class, 'recalculateBalances']);
     Route::apiResource('accounts', AccountController::class);
+    Route::post('transfers/{transfer}/reverse', [TransferController::class, 'reverse']);
     Route::apiResource('transfers', TransferController::class);
     Route::post('currencies/update-rate', [CurrencyController::class, 'updateRate']);
     Route::post('currencies/sync-anchor', [CurrencyController::class, 'syncAnchor']);
@@ -66,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('reports/unified', [App\Http\Controllers\Api\Finance\FinancialReportController::class, 'getUnifiedReport']);
     Route::get('reports/liquidity', [App\Http\Controllers\Api\Finance\FinancialReportController::class, 'getVaultLiquidity']);
     Route::get('/dashboard/aging-debts', [\App\Http\Controllers\Api\Finance\AgingDebtController::class, 'index']);
+    Route::post('vouchers/{voucher}/reverse', [VoucherController::class, 'reverse']);
     Route::apiResource('vouchers', VoucherController::class)->except(['update']);
     
     // Multi-Branch Support

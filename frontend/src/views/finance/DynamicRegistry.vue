@@ -1,19 +1,29 @@
 <template>
   <div class="space-y-6 animate-fade-in text-slate-800 font-sans pb-32">
     
-    <!-- Enterprise Navigation & Currency Ticker -->
-    <div class="flex flex-col lg:flex-row gap-6 bg-white p-4 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 no-print shadow-sm">
+    <!-- Enterprise Navigation & Color-Coded Currency Ticker -->
+    <div class="flex flex-col lg:flex-row gap-4 bg-white p-4 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 no-print shadow-sm items-stretch lg:items-center justify-between">
       <div class="flex flex-wrap gap-2 flex-1">
         <button v-for="c in currencies" :key="c.id" @click="switchCurrency(c)"
-          class="flex items-center gap-3 px-4 md:px-5 py-3 rounded-2xl border transition-all duration-500 group relative overflow-hidden shadow-xs"
-          :class="currentFilterId === c.id ? 'border-emerald-500/50 bg-emerald-50' : 'border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-300'">
-          <div class="w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-black text-xs text-slate-600 group-hover:text-emerald-600 transition-colors">{{ c.code?.charAt(0) }}</div>
-          <div class="flex flex-col items-start">
-             <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest leading-none mb-1">Currency</span>
-             <span class="text-xs font-black" :class="currentFilterId === c.id ? 'text-slate-900' : 'text-slate-600'">{{ c.name }}</span>
+          class="flex items-center gap-3 px-4 md:px-5 py-3 rounded-2xl border-2 transition-all duration-300 group relative overflow-hidden shadow-xs"
+          :class="currentFilterId === c.id ? getCurrencyTheme(c.code).activeBtn : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:border-slate-300'">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs transition-colors border"
+            :class="currentFilterId === c.id ? 'bg-white/20 text-white border-white/30' : 'bg-white text-slate-700 border-slate-200'">
+            {{ c.code }}
           </div>
-          <div v-if="currentFilterId === c.id" class="absolute bottom-0 left-0 w-full h-0.5 bg-emerald-600"></div>
+          <div class="flex flex-col items-start">
+             <span class="text-[9px] font-black uppercase tracking-widest leading-none mb-1" :class="currentFilterId === c.id ? 'text-white/80' : 'text-slate-400'">دەفتەری دراو</span>
+             <span class="text-xs font-black" :class="currentFilterId === c.id ? 'text-white' : 'text-slate-700'">{{ c.name }}</span>
+          </div>
         </button>
+      </div>
+      <!-- Active Currency Safety Banner -->
+      <div v-if="activeCurrencyCode" class="px-5 py-3 rounded-2xl border-2 flex items-center gap-3 shrink-0" :class="activeCurrencyTheme.soft" dir="rtl">
+        <span class="w-2.5 h-2.5 rounded-full animate-pulse" :style="{ backgroundColor: activeCurrencyTheme.hex }"></span>
+        <div class="text-right">
+          <span class="block text-[9px] font-black opacity-75">دراوی چالاکی ئێستا بۆ تۆمارکردن</span>
+          <span class="text-sm font-black">{{ activeCurrencyTheme.label }} (<span class="font-mono">{{ activeCurrencyCode }}</span>)</span>
+        </div>
       </div>
     </div>
 
@@ -79,10 +89,10 @@
                </td>
                <td class="px-2 py-4 relative">
                  <div class="relative group">
-                   <input ref="amountInput" v-model="newEntry.amount" @keydown.enter="focusDebtor" @blur="validateAmount" type="number" placeholder="0.00" class="w-full bg-white border border-rose-300 text-rose-600 text-2xl font-black rounded-2xl px-5 py-4 focus:border-rose-500 outline-none text-center shadow-xs tracking-tight" />
-                   <div v-if="newEntry.amount" class="absolute -top-14 left-1/2 -translate-x-1/2 bg-rose-600 text-white px-5 py-2.5 rounded-2xl font-black text-xl shadow-lg animate-bounce whitespace-nowrap z-[110] border border-rose-500">
+                   <input ref="amountInput" v-model="newEntry.amount" @keydown.enter="focusDebtor" @blur="validateAmount" type="number" placeholder="0.00" class="w-full bg-white border-2 text-slate-900 text-2xl font-black rounded-2xl pr-4 pl-16 py-4 outline-none text-center shadow-xs tracking-tight" :class="activeCurrencyTheme.ring" />
+                   <span class="absolute left-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl text-[10px] font-mono font-black border" :class="activeCurrencyTheme.badge">{{ activeCurrencyCode }}</span>
+                   <div v-if="newEntry.amount" class="absolute -top-14 left-1/2 -translate-x-1/2 text-white px-5 py-2.5 rounded-2xl font-black text-xl shadow-lg whitespace-nowrap z-[110]" :style="{ backgroundColor: activeCurrencyTheme.hex }">
                      {{ formatNum(newEntry.amount) }} {{ activeCurrencyCode }}
-                     <div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-rose-600 rotate-45 border-b border-r border-rose-500"></div>
                    </div>
                  </div>
                </td>
@@ -93,6 +103,12 @@
                       placeholder="بگەڕێ بۆ حیسابی مەدین..." dir="rtl" />
                     <div v-if="newEntry.debtor_account_id" class="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] bg-emerald-100 text-emerald-800 px-2 py-1 rounded-lg font-black border border-emerald-300">
                       {{ selectedDebtorCode }}
+                    </div>
+                    <!-- Live Balance Preview for Selected Debtor -->
+                    <div v-if="selectedDebtorBalances.length > 0" class="flex flex-wrap gap-1 mt-1.5">
+                      <span v-for="b in selectedDebtorBalances" :key="b.currency_code" class="text-[10px] font-mono font-black px-2 py-0.5 rounded-md border" :class="getCurrencyTheme(b.currency_code).soft" dir="ltr">
+                        {{ formatNum(b.amount) }} {{ b.currency_code }}
+                      </span>
                     </div>
                     <!-- Advanced Floating Dropdown -->
                     <div v-if="showDebtorDropdown && debtorResults.length > 0" class="fixed mt-3 bg-white border border-emerald-200 rounded-2xl shadow-2xl z-[9999] max-h-80 overflow-y-auto ring-1 ring-emerald-500/20 p-2 space-y-1 min-w-[350px]">
@@ -120,6 +136,12 @@
                       placeholder="بگەڕێ بۆ حیسابی داین..." dir="rtl" />
                     <div v-if="newEntry.creditor_account_id" class="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] bg-blue-100 text-blue-800 px-2 py-1 rounded-lg font-black border border-blue-300">
                       {{ selectedCreditorCode }}
+                    </div>
+                    <!-- Live Balance Preview for Selected Creditor -->
+                    <div v-if="selectedCreditorBalances.length > 0" class="flex flex-wrap gap-1 mt-1.5">
+                      <span v-for="b in selectedCreditorBalances" :key="b.currency_code" class="text-[10px] font-mono font-black px-2 py-0.5 rounded-md border" :class="getCurrencyTheme(b.currency_code).soft" dir="ltr">
+                        {{ formatNum(b.amount) }} {{ b.currency_code }}
+                      </span>
                     </div>
                     <!-- Advanced Floating Dropdown -->
                     <div v-if="showCreditorDropdown && creditorResults.length > 0" class="fixed mt-3 bg-white border border-blue-200 rounded-2xl shadow-2xl z-[9999] max-h-80 overflow-y-auto ring-1 ring-blue-500/20 p-2 space-y-1 min-w-[350px]">
@@ -214,13 +236,14 @@
       <div ref="bodyScrollContainer" @scroll="syncScroll('body')" class="overflow-x-auto scrollbar-thin w-full">
         <table class="hidden lg:table w-full text-right border-collapse min-w-[1000px] xl:min-w-[1300px]" dir="rtl">
           <tbody>
-            <tr v-for="entry in entries" :key="entry.id" class="border-b border-slate-100 hover:bg-slate-50 group transition-all font-semibold">
+            <tr v-for="entry in entries" :key="entry.id" class="border-b border-slate-100 hover:bg-slate-50 group transition-all font-semibold" :class="entry.reversed_at ? 'bg-amber-50/50 opacity-75' : ''">
               <td class="px-6 py-5 text-center font-black text-slate-400 font-mono text-sm">#{{ entry.id }}</td>
               <td class="px-6 py-5 text-[10px] font-black text-slate-500 uppercase tracking-tighter w-32">{{ formatDate(entry.entry_date) }}</td>
               <td class="px-6 py-5 text-center w-48">
                 <div class="flex flex-col items-center">
-                   <span class="text-rose-600 font-black text-xl font-mono leading-none">{{ formatNum(entry.amount) }}</span>
-                   <span class="text-[9px] font-black text-slate-500 mt-1 uppercase tracking-widest">{{ entry.currency?.code }}</span>
+                   <span class="font-black text-xl font-mono leading-none" :class="entry.reversed_at ? 'line-through text-slate-400' : 'text-rose-600'">{{ formatNum(entry.amount) }}</span>
+                   <span class="text-[10px] font-black mt-1.5 px-2 py-0.5 rounded-md border uppercase tracking-widest" :class="getCurrencyTheme(entry.currency?.code).soft">{{ entry.currency?.code }}</span>
+                   <span v-if="entry.reversed_at" class="mt-1 text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300" :title="entry.reversal_reason || 'قەیدی پێچەوانە'">پووچەڵکراوە ↺</span>
                 </div>
               </td>
               <td class="px-6 py-5">
@@ -239,13 +262,19 @@
                 </div>
               </td>
               <td class="px-6 py-5 text-center text-amber-600 font-mono font-black text-xs w-24">{{ entry.commission_2 > 0 ? formatNum(entry.commission_2) : '—' }}</td>
-              <td class="px-6 py-5 text-[11px] text-slate-600 font-bold leading-relaxed max-w-md truncate">{{ entry.notes || '—' }}</td>
-              <td class="px-6 py-5 w-24 text-center">
-                 <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
-                    <button @click="printInvoice(entry)" class="p-3 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all border border-emerald-200 shadow-xs">
+              <td class="px-6 py-5 text-[11px] text-slate-600 font-bold leading-relaxed max-w-md truncate">
+                <span>{{ entry.notes || '—' }}</span>
+                <span v-if="entry.reversed_at && entry.reversal_reason" class="block text-[10px] text-amber-700 mt-0.5">هۆکاری پێچەوانە: {{ entry.reversal_reason }}</span>
+              </td>
+              <td class="px-6 py-5 w-32 text-center">
+                 <div class="flex items-center justify-center gap-2 transition-all">
+                    <button type="button" @click="printInvoice(entry)" title="چاپکردن" class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all border border-emerald-200 shadow-xs">
                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                     </button>
-                    <button @click="confirmDelete(entry)" class="p-3 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-600 hover:text-white transition-all border border-rose-200 shadow-xs">
+                    <button v-if="!entry.reversed_at" type="button" @click="reverseEntry(entry)" title="قەیدی پێچەوانە (IUAS Reversal)" class="p-2.5 bg-amber-50 text-amber-700 rounded-xl hover:bg-amber-600 hover:text-white transition-all border border-amber-200 shadow-xs">
+                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+                    </button>
+                    <button v-if="can('delete_records')" type="button" @click="confirmDelete(entry)" title="سڕینەوە" class="p-2.5 bg-rose-50 text-rose-600 rounded-xl hover:bg-rose-600 hover:text-white transition-all border border-rose-200 shadow-xs">
                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
                  </div>
@@ -584,11 +613,17 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { triggerSafePrint } from '../../utils/print'
+import { getCurrencyTheme, getActiveBalances, confirmFinancialOperation, promptIuasReversal } from '../../utils/currencyGuard'
 import { useRoute } from 'vue-router'
 import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
 const auth = useAuthStore()
+const can = (permission) => {
+  if (auth.isSuperAdmin) return true
+  const target = permission.toLowerCase()
+  return auth.permissions.some(p => String(p).toLowerCase() === target)
+}
 
 const route = useRoute()
 const entries = ref([])
@@ -635,6 +670,7 @@ async function executePrint(mode) {
 const currencyId = computed(() => currentFilterId.value || Number(route.params.currencyId) || (currencies.value.length ? currencies.value[0].id : 1))
 const activeCurrency = computed(() => currencies.value.find(c => c.id === (newEntry.value.currency_id || currencyId.value)) || {})
 const activeCurrencyCode = computed(() => activeCurrency.value.code || 'دراو')
+const activeCurrencyTheme = computed(() => getCurrencyTheme(activeCurrencyCode.value))
 const currencyName = computed(() => route.query.name || 'دراو')
 const pageTitle = computed(() => 'ڕۆژنامەی گشتی (Universal Journal)')
 
@@ -663,6 +699,10 @@ const showDebtorDropdown = ref(false)
 const showCreditorDropdown = ref(false)
 const selectedDebtorCode = ref('')
 const selectedCreditorCode = ref('')
+const selectedDebtorAccount = ref(null)
+const selectedCreditorAccount = ref(null)
+const selectedDebtorBalances = computed(() => getActiveBalances(selectedDebtorAccount.value))
+const selectedCreditorBalances = computed(() => getActiveBalances(selectedCreditorAccount.value))
 
 const amountInput = ref(null)
 const debtorSearchInput = ref(null)
@@ -718,7 +758,8 @@ function selectAccount(type, acc) {
   if (type === 'debtor') { 
     newEntry.value.debtor_account_id = acc.id; 
     debtorSearch.value = acc.name; 
-    selectedDebtorCode.value = acc.code; 
+    selectedDebtorCode.value = acc.code;
+    selectedDebtorAccount.value = acc;
     showDebtorDropdown.value = false 
     nextTick(() => {
       creditorSearchInput.value?.focus()
@@ -726,7 +767,8 @@ function selectAccount(type, acc) {
   } else { 
     newEntry.value.creditor_account_id = acc.id; 
     creditorSearch.value = acc.name; 
-    selectedCreditorCode.value = acc.code; 
+    selectedCreditorCode.value = acc.code;
+    selectedCreditorAccount.value = acc;
     showCreditorDropdown.value = false 
     nextTick(() => {
       notesInput.value?.focus()
@@ -754,6 +796,23 @@ async function submitNewEntry() {
     Swal.fire({ icon: 'error', title: 'هەڵە', text: 'تکایە حیسابی مەدین و داین هەڵبژێرە!', background: '#090d16', color: '#fff', confirmButtonColor: '#ef4444' })
     return
   }
+
+  const c1 = Number(newEntry.value.commission_1 || 0)
+  const c2 = Number(newEntry.value.commission_2 || 0)
+  const confirmed = await confirmFinancialOperation(Swal, {
+    title: 'پشتڕاستکردنەوەی قەیدی تۆماری گشتی',
+    currencyCode: activeCurrencyCode.value,
+    amount,
+    accounts: [selectedDebtorAccount.value, selectedCreditorAccount.value],
+    lines: [
+      { label: 'قەرزار / مەدین (Debtor)', value: `${debtorSearch.value} (${selectedDebtorCode.value})` },
+      { label: 'لامانە / داین (Creditor)', value: `${creditorSearch.value} (${selectedCreditorCode.value})` },
+      ...(c1 > 0 ? [{ label: 'عمولەی ١ (وەرگیراو)', value: `${formatNum(c1)} ${activeCurrencyCode.value}` }] : []),
+      ...(c2 > 0 ? [{ label: 'عمولەی ٢ (دراو)', value: `${formatNum(c2)} ${activeCurrencyCode.value}` }] : []),
+      ...(newEntry.value.notes ? [{ label: 'تێبینی', value: newEntry.value.notes }] : []),
+    ],
+  })
+  if (!confirmed) return
   
   loading.value = true
   try {
@@ -768,6 +827,7 @@ async function submitNewEntry() {
     entries.value.unshift(data)
     newEntry.value = { entry_date: today, currency_id: currencyId.value, amount: '', debtor_account_id: null, creditor_account_id: null, commission_1: '', commission_2: '', notes: '' }
     debtorSearch.value = ''; creditorSearch.value = ''; selectedDebtorCode.value = ''; selectedCreditorCode.value = '';
+    selectedDebtorAccount.value = null; selectedCreditorAccount.value = null;
     Swal.fire({ icon: 'success', title: 'Saved', toast: true, position: 'top-end', timer: 2000, showConfirmButton: false, background: '#10b981', color: '#fff' })
   } catch (e) {
     console.error(e)
@@ -792,6 +852,23 @@ async function submitNewEntry() {
   finally { loading.value = false }
 }
 
+async function reverseEntry(entry) {
+  const { confirmed, reason } = await promptIuasReversal(Swal, {
+    reference: `تۆماری گشتی #${entry.id}`,
+    summary: `${formatNum(entry.amount)} ${entry.currency?.code || ''} | ${entry.debtor_account?.name || '---'} ← ${entry.creditor_account?.name || '---'}`,
+  })
+  if (!confirmed) return
+  try {
+    const { data } = await axios.post(`/registries/${entry.id}/reverse`, { reason })
+    const idx = entries.value.findIndex(e => e.id === entry.id)
+    if (idx !== -1 && data.entry) entries.value[idx] = data.entry
+    Swal.fire({ icon: 'success', title: 'قەیدی پێچەوانە تۆمارکرا', text: data.message, toast: true, position: 'top-end', timer: 3000, showConfirmButton: false, background: '#10b981', color: '#fff' })
+  } catch (e) {
+    const msg = e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(' ') || 'نەتوانرا قەیدی پێچەوانە تۆمار بکرێت'
+    Swal.fire({ icon: 'error', title: 'هەڵە', text: msg, confirmButtonColor: '#dc2626' })
+  }
+}
+
 async function confirmDelete(entry) {
   const res = await Swal.fire({ title: 'Are you sure?', icon: 'warning', showCancelButton: true, background: '#020617', color: '#fff' })
   if (res.isConfirmed) {
@@ -800,8 +877,8 @@ async function confirmDelete(entry) {
   }
 }
 
-const totalAmount = computed(() => entries.value.reduce((sum, e) => sum + Number(e.amount), 0))
-const totalCommission = computed(() => entries.value.reduce((sum, e) => sum + Number(e.commission_1 || 0) + Number(e.commission_2 || 0), 0))
+const totalAmount = computed(() => entries.value.filter(e => !e.reversed_at).reduce((sum, e) => sum + Number(e.amount), 0))
+const totalCommission = computed(() => entries.value.filter(e => !e.reversed_at).reduce((sum, e) => sum + Number(e.commission_1 || 0) + Number(e.commission_2 || 0), 0))
 function formatNum(n) { return new Intl.NumberFormat().format(n || 0) }
 function formatDate(d) {
   if (!d) return '—'

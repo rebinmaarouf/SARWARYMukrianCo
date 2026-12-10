@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Finance;
 use App\Http\Controllers\Controller;
 use App\Models\Transfer;
 use App\Models\JournalEntry;
+use App\Services\JournalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +17,8 @@ class TransferController extends Controller
         $query = Transfer::with([
             'fromAccount' => function($q) { $q->withoutGlobalScopes()->with('branch'); },
             'toAccount' => function($q) { $q->withoutGlobalScopes()->with('branch'); },
-            'currency'
+            'currency',
+            'reversedByUser'
         ]);
 
         // If user belongs to a branch, only show transfers involving their branch
@@ -160,6 +162,41 @@ class TransferController extends Controller
                     'toAccount' => function($q) { $q->withoutGlobalScopes()->with('branch'); },
                     'currency'
                 ])
+            ]);
+        });
+    }
+
+    /**
+     * IUAS-compliant Reversal Entry (قەیدی پێچەوانە) for a Transfer.
+     */
+    public function reverse(Request $request, Transfer $transfer)
+    {
+        if ($transfer->reversed_at || $transfer->voided_at) {
+            return response()->json(['message' => 'ئەم حەواڵەیە پێشتر پێچەوانە کراوەتەوە (پووچەڵکراوە).'], 422);
+        }
+
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:500',
+        ]);
+        $reason = trim((string) ($validated['reason'] ?? '')) ?: 'هەڵەی تۆمارکردن / گۆڕینی دراو';
+
+        return DB::transaction(function () use ($transfer, $reason) {
+            JournalService::reverseModel($transfer, "گواستنەوەی #TR-{$transfer->id}", $reason);
+
+            $transfer->update([
+                'reversed_at' => now(),
+                'reversed_by' => auth()->id(),
+                'reversal_reason' => $reason,
+            ]);
+
+            return response()->json([
+                'message' => 'قەیدی پێچەوانە بۆ حەواڵەکە بە سەرکەوتوویی تۆمارکرا.',
+                'transfer' => $transfer->fresh([
+                    'fromAccount' => function($q) { $q->withoutGlobalScopes()->with('branch'); },
+                    'toAccount' => function($q) { $q->withoutGlobalScopes()->with('branch'); },
+                    'currency',
+                    'reversedByUser',
+                ]),
             ]);
         });
     }

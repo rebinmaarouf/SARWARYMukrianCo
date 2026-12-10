@@ -15,7 +15,7 @@ class VoucherController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Voucher::with(['account', 'vault', 'currency', 'user', 'branch'])
+        $query = Voucher::with(['account', 'vault', 'currency', 'user', 'branch', 'reversedByUser'])
             ->orderBy('id', 'desc');
 
         // Apply Branch Scope manually if user has branch_id and no global permission
@@ -115,6 +115,36 @@ class VoucherController extends Controller
                 'voucher' => $voucher->load(['account', 'vault', 'currency', 'user']),
                 'balance_before' => $balanceBefore,
                 'balance_after' => $balanceAfter
+            ]);
+        });
+    }
+
+    /**
+     * IUAS-compliant Reversal Entry (قەیدی پێچەوانە) for a Voucher.
+     */
+    public function reverse(Request $request, Voucher $voucher)
+    {
+        if ($voucher->reversed_at) {
+            return response()->json(['message' => 'ئەم پسوڵەیە پێشتر پێچەوانە کراوەتەوە (پووچەڵکراوە).'], 422);
+        }
+
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:500',
+        ]);
+        $reason = trim((string) ($validated['reason'] ?? '')) ?: 'هەڵەی تۆمارکردن / گۆڕینی دراو';
+
+        return DB::transaction(function () use ($voucher, $reason) {
+            JournalService::reverseModel($voucher, "پسوڵەی {$voucher->voucher_number}", $reason);
+
+            $voucher->update([
+                'reversed_at' => now(),
+                'reversed_by' => auth()->id(),
+                'reversal_reason' => $reason,
+            ]);
+
+            return response()->json([
+                'message' => 'قەیدی پێچەوانە بۆ پسوڵەکە بە سەرکەوتوویی تۆمارکرا.',
+                'voucher' => $voucher->fresh(['account', 'vault', 'currency', 'user', 'branch', 'reversedByUser']),
             ]);
         });
     }

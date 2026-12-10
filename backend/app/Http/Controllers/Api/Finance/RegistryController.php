@@ -16,7 +16,7 @@ class RegistryController extends Controller
      */
     public function index(Request $request)
     {
-        $query = RegistryEntry::with(['currency', 'debtorAccount.branch', 'creditorAccount.branch', 'user']);
+        $query = RegistryEntry::with(['currency', 'debtorAccount.branch', 'creditorAccount.branch', 'user', 'reversedByUser']);
 
         if ($currencyId = $request->input('currency_id')) {
             $query->where('currency_id', $currencyId);
@@ -189,6 +189,36 @@ class RegistryController extends Controller
             return response()->json(
                 $registry->load(['currency', 'debtorAccount.branch', 'creditorAccount.branch', 'user'])
             );
+        });
+    }
+
+    /**
+     * IUAS-compliant Reversal Entry (قەیدی پێچەوانە) — preserves immutable audit trail.
+     */
+    public function reverse(Request $request, RegistryEntry $registry)
+    {
+        if ($registry->reversed_at) {
+            return response()->json(['message' => 'ئەم قەیدە پێشتر پێچەوانە کراوەتەوە (پووچەڵکراوە).'], 422);
+        }
+
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:500',
+        ]);
+        $reason = trim((string) ($validated['reason'] ?? '')) ?: 'هەڵەی تۆمارکردن / گۆڕینی دراو';
+
+        return DB::transaction(function () use ($registry, $reason) {
+            JournalService::reverseModel($registry, "تۆماری گشتی #{$registry->id}", $reason);
+
+            $registry->update([
+                'reversed_at' => now(),
+                'reversed_by' => auth()->id(),
+                'reversal_reason' => $reason,
+            ]);
+
+            return response()->json([
+                'message' => 'قەیدی پێچەوانە بەپێی سیستەمی موەحەد بە سەرکەوتوویی تۆمارکرا.',
+                'entry' => $registry->fresh(['currency', 'debtorAccount.branch', 'creditorAccount.branch', 'user', 'reversedByUser']),
+            ]);
         });
     }
 

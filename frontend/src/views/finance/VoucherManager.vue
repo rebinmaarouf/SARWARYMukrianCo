@@ -61,16 +61,21 @@
             <div class="relative">
               <input ref="amountInput" v-model="form.amount" type="text" inputmode="decimal" dir="ltr" required placeholder="0"
                 @input="formatInputAmount" @blur="validateAmount"
-                class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-6 py-5 text-2xl text-slate-900 font-mono font-black focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all shadow-inner text-right" />
+                class="w-full bg-slate-50 border-2 rounded-2xl pr-6 pl-24 py-5 text-2xl text-slate-900 font-mono font-black outline-none transition-all shadow-inner text-right"
+                :class="activeCurrencyTheme.ring" />
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-mono font-black border shadow-xs"
+                :class="activeCurrencyTheme.badge">
+                {{ activeCurrencyCode }}
+              </span>
             </div>
           </div>
 
           <div class="space-y-3">
             <label class="text-sm font-black text-slate-700">جۆری دراو</label>
-            <div class="flex gap-3 h-[74px]">
+            <div class="flex gap-2.5 h-[74px]">
               <button v-for="c in currencies" :key="c.id" type="button" @click="form.currency_id = c.id"
                 class="flex-1 rounded-2xl font-black text-lg border-2 transition-all"
-                :class="form.currency_id === c.id ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-md' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'">
+                :class="form.currency_id === c.id ? getCurrencyTheme(c.code).activeBtn : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'">
                 {{ c.code }}
               </button>
             </div>
@@ -122,12 +127,24 @@
                </div>
             </div>
             
-            <!-- Selected Account Tag -->
-            <div v-if="form.account_id" class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-xl text-sm font-black shadow-sm mt-2">
-               {{ selectedAccountName }}
-               <button type="button" @click="clearAccount" class="hover:text-rose-600 transition-colors">
-                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-               </button>
+            <!-- Selected Account Tag + Live Multi-Currency Balance Chips (Click to 1-Click Settle) -->
+            <div v-if="form.account_id" class="mt-2 space-y-2">
+              <div class="inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-2 rounded-xl text-sm font-black shadow-sm">
+                 {{ selectedAccountName }}
+                 <button type="button" @click="clearAccount" class="hover:text-rose-600 transition-colors">
+                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                 </button>
+              </div>
+              <div v-if="selectedAccountBalances.length > 0" class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-black text-slate-500">باڵانسی ئێستا (کلیک بکە بۆ سافکردن):</span>
+                <button v-for="b in selectedAccountBalances" :key="b.currency_code" type="button"
+                  @click="applyBalanceToForm(b)"
+                  title="کلیک بکە تا دراو و بڕی سافکردنەکە خۆکارانە دابنرێت"
+                  class="px-3 py-1 rounded-lg text-xs font-mono font-black border transition-all hover:scale-105 cursor-pointer"
+                  :class="getCurrencyTheme(b.currency_code).soft" dir="ltr">
+                  {{ formatNum(b.amount) }} {{ b.currency_code }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -208,17 +225,23 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 font-semibold">
-            <tr v-for="v in filteredVouchers" :key="v.id" class="hover:bg-slate-50 transition-colors group">
-              <td class="px-6 py-4 font-mono font-black text-slate-700">{{ v.voucher_number }}</td>
+            <tr v-for="v in filteredVouchers" :key="v.id" class="hover:bg-slate-50 transition-colors group" :class="v.reversed_at ? 'bg-amber-50/50 opacity-75' : ''">
+              <td class="px-6 py-4 font-mono font-black text-slate-700">
+                <div>{{ v.voucher_number }}</div>
+                <span v-if="v.reversed_at" class="inline-block mt-1 text-[10px] font-sans font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300" :title="v.reversal_reason || 'قەیدی پێچەوانە'">پووچەڵکراوە ↺</span>
+              </td>
               <td class="px-6 py-4">
                  <span class="px-3 py-1 rounded-lg text-xs font-black shadow-xs"
                    :class="v.type === 'receipt' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
                    {{ v.type === 'receipt' ? 'قەبز (وەرگرتن)' : 'سەرف (دان)' }}
                  </span>
               </td>
-              <td class="px-6 py-4 text-slate-900 font-bold">{{ v.account?.name }}</td>
-              <td class="px-6 py-4 font-mono font-black text-lg" :class="v.type === 'receipt' ? 'text-emerald-600' : 'text-rose-600'">
-                {{ formatNum(v.amount) }} <span class="text-xs">{{ v.currency?.code }}</span>
+              <td class="px-6 py-4 text-slate-900 font-bold">
+                <div>{{ v.account?.name }}</div>
+                <div v-if="v.reversed_at && v.reversal_reason" class="text-[10px] text-amber-700 font-bold mt-0.5">{{ v.reversal_reason }}</div>
+              </td>
+              <td class="px-6 py-4 font-mono font-black text-lg" :class="v.reversed_at ? 'line-through text-slate-400' : (v.type === 'receipt' ? 'text-emerald-600' : 'text-rose-600')">
+                {{ formatNum(v.amount) }} <span class="text-xs px-1.5 py-0.5 rounded border" :class="getCurrencyTheme(v.currency?.code).soft">{{ v.currency?.code }}</span>
               </td>
               <td class="px-6 py-4 text-slate-500">{{ formatFullTime(v.created_at) }}</td>
               <td class="px-6 py-4">
@@ -226,6 +249,10 @@
                   <!-- Print Button (Always visible) -->
                   <button type="button" @click="printInvoice(v)" title="چاپکردنی پسوڵە" class="p-2.5 bg-slate-100 text-slate-700 hover:bg-slate-900 hover:text-white rounded-xl transition-all shadow-xs border border-slate-200">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                  </button>
+                  <!-- IUAS Reversal Button -->
+                  <button type="button" v-if="!v.reversed_at" @click="reverseVoucher(v)" title="قەیدی پێچەوانە (IUAS Reversal)" class="p-2.5 bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white rounded-xl transition-all shadow-xs border border-amber-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
                   </button>
                   <!-- Delete Button (Strictly gated by delete_records) -->
                   <button type="button" v-if="can('delete_records')" @click="deleteVoucher(v.id)" title="سڕینەوەی پسوڵە" class="p-2.5 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl transition-all shadow-xs border border-rose-200">
@@ -360,12 +387,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
 import { normalizeDigits } from '../../utils/numerals'
 import { triggerSafePrint } from '../../utils/print'
+import { getCurrencyTheme, getActiveBalances, confirmFinancialOperation, promptIuasReversal } from '../../utils/currencyGuard'
 
 const auth = useAuthStore()
 const can = (permission) => {
@@ -432,6 +460,16 @@ const form = ref({
 const accountSearch = ref('')
 const showAccountDropdown = ref(false)
 const selectedAccountName = ref('')
+const selectedAccountObj = computed(() => allAccounts.value.find(a => a.id === form.value.account_id) || null)
+const selectedAccountBalances = computed(() => getActiveBalances(selectedAccountObj.value))
+const activeCurrencyCode = computed(() => currencies.value.find(c => c.id === form.value.currency_id)?.code || 'IQD')
+const activeCurrencyTheme = computed(() => getCurrencyTheme(activeCurrencyCode.value))
+
+function applyBalanceToForm(bal) {
+  const matchCurr = currencies.value.find(c => c.code === bal.currency_code)
+  if (matchCurr) form.value.currency_id = matchCurr.id
+  form.value.amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(Math.abs(Number(bal.amount) || 0))
+}
 
 const amountInput = ref(null)
 const accountSearchInput = ref(null)
@@ -530,6 +568,21 @@ async function submitVoucher() {
     return
   }
 
+  const vaultName = vaults.value.find(v => v.id === form.value.vault_id)?.name || '---'
+  const confirmed = await confirmFinancialOperation(Swal, {
+    title: activeTab.value === 'receipt' ? 'پشتڕاستکردنەوەی پسوڵەی قەبز (وەرگرتن)' : 'پشتڕاستکردنەوەی پسوڵەی سەرف (دان)',
+    currencyCode: activeCurrencyCode.value,
+    amount,
+    accounts: [selectedAccountObj.value],
+    lines: [
+      { label: 'جۆری پسوڵە', value: activeTab.value === 'receipt' ? 'قەبز (وەرگرتن لە کڕیار)' : 'سەرف (دان بە کڕیار/خەرجی)' },
+      { label: 'کەس / حیساب', value: selectedAccountName.value },
+      { label: 'قاصە / سندوق', value: vaultName },
+      { label: 'بەیان / تێبینی', value: form.value.notes },
+    ],
+  })
+  if (!confirmed) return
+
   loading.value = true
   try {
     const payload = {
@@ -567,9 +620,13 @@ async function submitVoucher() {
     form.value.notes = ''
     clearAccount()
     
-    // Add to list (preserving balances for print!)
+    // Add to list (preserving balances for print!) and refresh live account balances
     vouchers.value.unshift(createdVoucher)
     if (vouchers.value.length > 50) vouchers.value.pop()
+    axios.get('/accounts?per_page=500').then(r => {
+      allAccounts.value = r.data.data || r.data
+      vaults.value = allAccounts.value.filter(a => a.type === 'vault')
+    }).catch(() => {})
 
   } catch (e) {
     let errorHtml = 'نەتوانرا پسوڵەکە تۆمار بکرێت'
@@ -592,6 +649,27 @@ async function submitVoucher() {
     })
   } finally {
     loading.value = false
+  }
+}
+
+async function reverseVoucher(v) {
+  const { confirmed, reason } = await promptIuasReversal(Swal, {
+    reference: `پسوڵەی ${v.voucher_number}`,
+    summary: `${v.type === 'receipt' ? 'قەبز' : 'سەرف'} | ${formatNum(v.amount)} ${v.currency?.code || ''} | ${v.account?.name || '---'}`,
+  })
+  if (!confirmed) return
+  try {
+    const { data } = await axios.post(`/vouchers/${v.id}/reverse`, { reason })
+    const idx = vouchers.value.findIndex(item => item.id === v.id)
+    if (idx !== -1 && data.voucher) vouchers.value[idx] = data.voucher
+    axios.get('/accounts?per_page=500').then(r => {
+      allAccounts.value = r.data.data || r.data
+      vaults.value = allAccounts.value.filter(a => a.type === 'vault')
+    }).catch(() => {})
+    Swal.fire({ icon: 'success', title: 'قەیدی پێچەوانە تۆمارکرا', text: data.message, toast: true, position: 'top-end', timer: 3000, showConfirmButton: false })
+  } catch (e) {
+    const msg = e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(' ') || 'نەتوانرا پێچەوانە بکرێتەوە'
+    Swal.fire({ icon: 'error', title: 'هەڵە', text: msg })
   }
 }
 

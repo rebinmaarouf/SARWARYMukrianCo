@@ -24,8 +24,20 @@ class Transfer extends Model
         'notes',
         'user_id',
         'voided_at',
-        'voided_by'
+        'voided_by',
+        'reversed_at',
+        'reversed_by',
+        'reversal_reason',
     ];
+
+    protected $casts = [
+        'reversed_at' => 'datetime',
+    ];
+
+    public function reversedByUser()
+    {
+        return $this->belongsTo(User::class, 'reversed_by');
+    }
 
     public function fromAccount()
     {
