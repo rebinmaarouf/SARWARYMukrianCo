@@ -2,8 +2,9 @@
   <div class="p-2 md:p-8 lg:p-10 space-y-4 md:space-y-8 max-w-[1900px] mx-auto pb-40 text-slate-900 font-sans" dir="rtl">
     
     <!-- PREMIUM SYSTEM HEADER (The Global Terminal) -->
-    <header class="bg-white dark:bg-slate-900 p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 dark:border-white/10 border-t-4 border-t-emerald-600 shadow-sm relative overflow-hidden flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
-      <div class="absolute inset-0 bg-gradient-to-l from-emerald-500/[0.04] to-transparent pointer-events-none"></div>
+    <header class="bg-white p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200 border-t-4 border-t-emerald-500 shadow-sm relative overflow-hidden flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+      <div class="hidden dark:block absolute -left-16 -top-16 w-64 h-64 bg-blue-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute inset-0 bg-gradient-to-l from-emerald-500/[0.06] to-transparent pointer-events-none"></div>
       
       <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 relative z-10 w-full">
         <!-- Branded Logo Box -->
@@ -48,30 +49,32 @@
     <!-- KEY PERFORMANCE INDICATORS (IUAS P&L) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in">
        <!-- Revenue -->
-       <div class="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-[2rem] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden group">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-extrabold text-slate-600 dark:text-slate-400">کۆی داهاتەکان</span>
-            <span class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+       <div class="bg-white p-6 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm relative overflow-hidden group">
+          <div class="hidden dark:block absolute -left-10 -top-10 w-36 h-36 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="flex items-center justify-between mb-3 relative z-10">
+            <span class="text-xs font-extrabold text-slate-600">کۆی داهاتەکان</span>
+            <span class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
             </span>
           </div>
-          <h3 class="text-2xl md:text-3xl font-black text-emerald-700 dark:text-emerald-400 font-mono break-all">{{ formatNum(stats.summary?.revenue_iqd) }} <span class="text-xs text-slate-500">IQD</span></h3>
-          <div class="mt-4 flex items-center gap-2">
+          <h3 class="text-2xl md:text-3xl font-black text-emerald-700 dark:text-emerald-400 font-mono break-all relative z-10">{{ formatNum(stats.summary?.revenue_iqd) }} <span class="text-xs text-slate-500">IQD</span></h3>
+          <div class="mt-4 flex items-center gap-2 relative z-10">
              <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-             <span class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">نوێبوونەوەی ڕاستەوخۆ</span>
+             <span class="text-[11px] text-slate-500 font-bold">نوێبوونەوەی ڕاستەوخۆ</span>
           </div>
        </div>
 
        <!-- Expenses -->
-       <div class="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-[2rem] border border-slate-200 dark:border-white/10 shadow-sm relative overflow-hidden">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-extrabold text-slate-600 dark:text-slate-400">کۆی خەرجییەکان</span>
-            <span class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
+       <div class="bg-white p-6 md:p-8 rounded-[2rem] border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="hidden dark:block absolute -left-10 -top-10 w-36 h-36 bg-rose-500/20 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="flex items-center justify-between mb-3 relative z-10">
+            <span class="text-xs font-extrabold text-slate-600">کۆی خەرجییەکان</span>
+            <span class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg>
             </span>
           </div>
-          <h3 class="text-2xl md:text-3xl font-black text-rose-600 dark:text-rose-400 font-mono break-all">{{ formatNum(stats.summary?.expense_iqd) }} <span class="text-xs text-slate-500">IQD</span></h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-4">تێچووی کارکردن و بەڕێوەبردن</p>
+          <h3 class="text-2xl md:text-3xl font-black text-rose-600 dark:text-rose-400 font-mono break-all relative z-10">{{ formatNum(stats.summary?.expense_iqd) }} <span class="text-xs text-slate-500">IQD</span></h3>
+          <p class="text-[11px] text-slate-500 font-bold mt-4 relative z-10">تێچووی کارکردن و بەڕێوەبردن</p>
        </div>
 
        <!-- Net Profit (USD) -->
@@ -88,11 +91,11 @@
        </div>
 
        <!-- Period Toggles (Quick Select) -->
-       <div class="bg-white dark:bg-slate-900 p-4 rounded-[2rem] border border-slate-200 dark:border-white/10 shadow-sm flex flex-col gap-2">
-          <h4 class="text-[11px] font-extrabold text-slate-600 dark:text-slate-400 mb-1 text-center">ماوەی کاتیی داتاکان</h4>
+       <div class="bg-white p-4 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col gap-2">
+          <h4 class="text-[11px] font-extrabold text-slate-600 mb-1 text-center">ماوەی کاتیی داتاکان</h4>
           <button v-for="p in ['7d', '30d', '1y']" :key="p" @click="changePeriod(p)"
             class="w-full py-3 rounded-xl text-xs font-extrabold transition-all"
-            :class="filters.period === p ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-md' : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-white/5'">
+            :class="filters.period === p ? 'bg-slate-900 dark:bg-emerald-600 text-white shadow-md shadow-emerald-600/20' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/80'">
             {{ p === '7d' ? '٧ ڕۆژی ڕابردوو' : p === '30d' ? '٣٠ ڕۆژی ڕابردوو' : '١ ساڵی ڕابردوو' }}
           </button>
        </div>
@@ -179,14 +182,14 @@
           <!-- Chart Area -->
           <div class="h-80 w-full relative z-10">
              <!-- Premium Glassmorphic Empty State Overlay -->
-             <div v-if="isChartEmpty" class="absolute inset-0 bg-white/90 backdrop-blur-md flex flex-col items-center justify-center rounded-[2rem] border border-slate-200 z-20 animate-fade-in text-center p-6">
-                <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center border border-emerald-200 shadow-[0_0_20px_rgba(16,185,129,0.1)] mb-4">
-                   <svg class="w-8 h-8 text-emerald-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             <div v-if="isChartEmpty" class="absolute inset-0 bg-white/90 dark:bg-[#081236]/90 backdrop-blur-md flex flex-col items-center justify-center rounded-[2rem] border border-slate-200 dark:border-blue-400/20 z-20 animate-fade-in text-center p-6">
+                <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center border border-emerald-200 shadow-[0_0_28px_rgba(16,185,129,0.22)] mb-4">
+                   <svg class="w-8 h-8 text-emerald-600 dark:text-emerald-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
                    </svg>
                 </div>
-                <h4 class="text-base font-black text-slate-900 tracking-tight">ئامارەکان لە چاوەڕوانی جووڵەی دارایی دان</h4>
-                <p class="text-slate-600 text-[10px] font-semibold max-w-sm mt-1 leading-relaxed">
+                <h4 class="text-base font-black text-slate-900 dark:text-white tracking-tight">ئامارەکان لە چاوەڕوانی جووڵەی دارایی دان</h4>
+                <p class="text-slate-600 dark:text-slate-300 text-xs font-semibold max-w-sm mt-1.5 leading-relaxed">
                    هێشتا هیچ کڕین و فرۆشتن، مەسروفات یان گواستنەوەیەک بۆ ئەم لقی کارایە تۆمار نەکراوە.
                 </p>
              </div>
