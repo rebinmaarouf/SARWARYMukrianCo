@@ -1,6 +1,6 @@
 <template>
   <div> <!-- Single Root Element -->
-    <div class="space-y-8 animate-fade-in max-w-5xl mx-auto pb-20 no-print">
+    <div class="w-full space-y-8 animate-fade-in pb-20 no-print">
       <!-- Header Section -->
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
         <div dir="rtl" class="text-right flex-1">
@@ -89,15 +89,15 @@
           </div>
 
           <!-- Principal Transfer Amount -->
-          <div class="p-8 rounded-[2rem] bg-blue-50/50 border border-blue-100 space-y-6">
-             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="p-6 md:p-8 rounded-[2rem] bg-blue-50/50 border border-blue-100 space-y-6">
+             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
                <div class="space-y-4">
                   <label class="text-xs font-black text-blue-700 uppercase tracking-[0.2em] px-2">دراوی حەواڵە</label>
-                  <div class="flex flex-wrap gap-2 p-1 bg-white rounded-2xl border border-slate-200">
+                  <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1.5 bg-white rounded-2xl border border-slate-200">
                     <button v-for="c in currencies" :key="c.id" type="button"
                       @click="form.currency_id = c.id; form.commission_currency_id = c.id; form.commission_currency_2_id = c.id"
-                      class="flex-1 py-5 rounded-xl text-sm font-black uppercase transition-all"
-                      :class="form.currency_id === c.id ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'">
+                      class="py-4 px-2 rounded-xl text-sm font-black uppercase transition-all text-center"
+                      :class="form.currency_id === c.id ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
                       {{ c.code }}
                     </button>
                   </div>
@@ -105,34 +105,34 @@
                <div class="space-y-4">
                   <label class="text-xs font-black text-blue-700 uppercase tracking-[0.2em] px-2">بڕی پارە</label>
                   <input ref="amountInput" :value="formText.amount" @input="e => updateAmount('amount', e.target.value)" @blur="validateAmount('amount')" type="text" required placeholder="0"
-                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-5 text-slate-900 font-black text-3xl focus:border-blue-600 outline-none shadow-xs" />
+                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-slate-900 font-black text-3xl focus:border-blue-600 outline-none shadow-xs" />
                </div>
              </div>
           </div>
 
           <!-- Commission Section -->
-          <div class="p-8 rounded-[2rem] bg-emerald-50/50 border border-emerald-100 space-y-6">
-             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-               <div class="space-y-4">
+          <div class="p-6 md:p-8 rounded-[2rem] bg-emerald-50/50 border border-emerald-100 space-y-6">
+             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
+               <div class="lg:col-span-6 space-y-4">
                   <label class="text-xs font-black text-emerald-700 uppercase tracking-[0.2em] px-2">دراوی عومولە</label>
-                  <div class="flex flex-wrap gap-2 p-1 bg-white rounded-2xl border border-slate-200">
+                  <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1.5 bg-white rounded-2xl border border-slate-200">
                     <button v-for="c in currencies" :key="c.id" type="button"
                       @click="form.commission_currency_id = c.id; form.commission_currency_2_id = c.id"
-                      class="flex-1 py-5 rounded-xl text-sm font-black uppercase transition-all"
-                      :class="form.commission_currency_id === c.id ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:text-slate-900'">
+                      class="py-4 px-2 rounded-xl text-sm font-black uppercase transition-all text-center"
+                      :class="form.commission_currency_id === c.id ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
                       {{ c.code }}
                     </button>
                   </div>
                </div>
-               <div class="space-y-4">
+               <div class="lg:col-span-3 space-y-4">
                   <label class="text-xs font-black text-emerald-700 uppercase tracking-[0.2em] px-2">وەرگیراو (لە نێرەر)</label>
                   <input :value="formText.commission_amount" @input="e => updateAmount('commission', e.target.value)" type="text" placeholder="0"
-                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-5 text-emerald-600 font-black text-3xl focus:border-emerald-600 outline-none shadow-xs" />
+                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-emerald-600 font-black text-3xl focus:border-emerald-600 outline-none shadow-xs" />
                </div>
-               <div class="space-y-4">
+               <div class="lg:col-span-3 space-y-4">
                   <label class="text-xs font-black text-rose-700 uppercase tracking-[0.2em] px-2">دراو (بە وەرگر)</label>
                   <input :value="formText.commission_amount_2" @input="e => updateAmount('commission_2', e.target.value)" type="text" placeholder="0"
-                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-5 text-rose-600 font-black text-3xl focus:border-rose-600 outline-none shadow-xs" />
+                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-rose-600 font-black text-3xl focus:border-rose-600 outline-none shadow-xs" />
                </div>
              </div>
              <!-- Net Profit Display -->
