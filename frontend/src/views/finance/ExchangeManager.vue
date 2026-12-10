@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-900 p-4 md:p-10 font-sans pb-32">
+  <div class="min-h-screen bg-transparent text-slate-900 dark:text-slate-100 p-2 md:p-6 font-sans pb-32">
     
     <!-- Professional FX Header -->
     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-10 no-print">

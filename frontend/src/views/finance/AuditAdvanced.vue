@@ -408,22 +408,22 @@
                       </div>
 
                       <!-- Currency Analytics Summary Cards -->
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/50 p-4 rounded-2xl border border-white/5">
-                        <div class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-1">
-                          <span class="text-[8px] font-bold text-slate-400 uppercase tracking-wider block">کۆی هاتوو (Total In / Debtor)</span>
-                          <div class="text-sm font-black text-emerald-400">
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-100 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-200 dark:border-white/5">
+                        <div class="bg-white dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-white/5 space-y-1">
+                          <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400 block">کۆی هاتوو (Total In / Debtor)</span>
+                          <div class="text-sm font-black text-emerald-600 dark:text-emerald-400">
                             +{{ formatNum(f.total_in) }} <span class="text-[9px] text-slate-500 font-bold uppercase">{{ f.currency_code }}</span>
                           </div>
                         </div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-1">
-                          <span class="text-[8px] font-bold text-slate-400 uppercase tracking-wider block">کۆی ڕۆیشتوو (Total Out / Creditor)</span>
-                          <div class="text-sm font-black text-rose-400">
+                        <div class="bg-white dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-white/5 space-y-1">
+                          <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400 block">کۆی ڕۆیشتوو (Total Out / Creditor)</span>
+                          <div class="text-sm font-black text-rose-600 dark:text-rose-400">
                             -{{ formatNum(f.total_out) }} <span class="text-[9px] text-slate-500 font-bold uppercase">{{ f.currency_code }}</span>
                           </div>
                         </div>
-                        <div class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-1">
-                          <span class="text-[8px] font-bold text-slate-400 uppercase tracking-wider block">پوختەی گۆڕانکاری (Net Change)</span>
-                          <div class="text-sm font-black" :class="f.net_change >= 0 ? 'text-blue-400' : 'text-rose-500'">
+                        <div class="bg-white dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-white/5 space-y-1">
+                          <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400 block">پوختەی گۆڕانکاری (Net Change)</span>
+                          <div class="text-sm font-black" :class="f.net_change >= 0 ? 'text-blue-600 dark:text-blue-400' : 'text-rose-600 dark:text-rose-500'">
                             {{ f.net_change >= 0 ? '+' : '' }}{{ formatNum(f.net_change) }} <span class="text-[9px] text-slate-500 font-bold uppercase">{{ f.currency_code }}</span>
                           </div>
                         </div>
@@ -525,17 +525,17 @@
                       </div>
 
                       <!-- Currency Breakdown Summary -->
-                      <div v-if="acc.currency_balances && acc.currency_balances.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-900/50 p-4 rounded-2xl border border-white/5">
-                        <div v-for="cb in acc.currency_balances" :key="cb.currency_code" class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-1">
-                          <div class="flex justify-between items-center text-[8px] font-bold text-slate-400 uppercase tracking-wider">
+                      <div v-if="acc.currency_balances && acc.currency_balances.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-100 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-200 dark:border-white/5">
+                        <div v-for="cb in acc.currency_balances" :key="cb.currency_code" class="bg-white dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-white/5 space-y-1">
+                          <div class="flex justify-between items-center text-[9px] font-bold text-slate-500 dark:text-slate-400">
                             <span>دراوی {{ cb.currency_code }}</span>
                             <span v-if="cb.currency_code !== 'IQD'" class="text-slate-500">سعر: {{ formatNum(cb.rate) }}</span>
                           </div>
-                          <div class="text-sm font-black text-white flex items-baseline gap-1">
+                          <div class="text-sm font-black text-slate-900 dark:text-white flex items-baseline gap-1">
                             {{ formatNum(cb.balance) }}
                             <span class="text-[9px] text-slate-500 font-bold uppercase">{{ cb.currency_code }}</span>
                           </div>
-                          <div v-if="cb.currency_code !== 'IQD'" class="text-[8px] text-emerald-400 font-bold">
+                          <div v-if="cb.currency_code !== 'IQD'" class="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
                             هاوتا بە دینار: {{ formatNum(cb.balance_iqd) }} IQD
                           </div>
                         </div>
@@ -627,17 +627,17 @@
                       </div>
 
                       <!-- Currency Breakdown Summary -->
-                      <div v-if="acc.currency_balances && acc.currency_balances.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-900/50 p-4 rounded-2xl border border-white/5">
-                        <div v-for="cb in acc.currency_balances" :key="cb.currency_code" class="bg-slate-950 p-3 rounded-xl border border-white/5 space-y-1">
-                          <div class="flex justify-between items-center text-[8px] font-bold text-slate-400 uppercase tracking-wider">
+                      <div v-if="acc.currency_balances && acc.currency_balances.length > 0" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-100 dark:bg-slate-900/50 p-4 rounded-2xl border border-slate-200 dark:border-white/5">
+                        <div v-for="cb in acc.currency_balances" :key="cb.currency_code" class="bg-white dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-white/5 space-y-1">
+                          <div class="flex justify-between items-center text-[9px] font-bold text-slate-500 dark:text-slate-400">
                             <span>دراوی {{ cb.currency_code }}</span>
                             <span v-if="cb.currency_code !== 'IQD'" class="text-slate-500">سعر: {{ formatNum(cb.rate) }}</span>
                           </div>
-                          <div class="text-sm font-black text-white flex items-baseline gap-1">
+                          <div class="text-sm font-black text-slate-900 dark:text-white flex items-baseline gap-1">
                             {{ formatNum(cb.balance) }}
                             <span class="text-[9px] text-slate-500 font-bold uppercase">{{ cb.currency_code }}</span>
                           </div>
-                          <div v-if="cb.currency_code !== 'IQD'" class="text-[8px] text-emerald-400 font-bold">
+                          <div v-if="cb.currency_code !== 'IQD'" class="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold">
                             هاوتا بە دینار: {{ formatNum(cb.balance_iqd) }} IQD
                           </div>
                         </div>

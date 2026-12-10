@@ -8,8 +8,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"IBM Plex Sans Arabic"', '"Noto Sans Arabic"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', '"IBM Plex Sans Arabic"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: ['"Noto Sans Arabic"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Noto Sans Arabic"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
     },
   },

@@ -1,12 +1,12 @@
 <template>
-  <div class="flex h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-['Inter',sans-serif] overflow-hidden rtl transition-colors duration-300" dir="rtl">
+  <div class="flex h-screen bg-[#EEF2F6] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans overflow-hidden rtl transition-colors duration-300" dir="rtl">
     
     <!-- Mobile Backdrop (Visible when sidebar open on mobile) -->
     <div v-if="isMobileMenuOpen" @click="isMobileMenuOpen = false" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[60] lg:hidden animate-fade-in"></div>
 
     <!-- Main Sidebar -->
     <aside :class="[
-      'bg-white/95 dark:bg-slate-900/95 backdrop-blur-3xl border-l border-slate-200/60 dark:border-white/5 flex flex-col transition-all duration-500 z-[70] shadow-2xl shadow-slate-200/50 dark:shadow-none',
+      'bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-white/5 flex flex-col transition-all duration-300 z-[70] shadow-[0_0_32px_-8px_rgba(15,23,42,0.10)] dark:shadow-none',
       isCollapsed ? 'md:w-24' : 'md:w-80',
       isMobileMenuOpen ? 'fixed inset-y-0 right-0 w-[80vw] sm:w-80 translate-x-0 opacity-100 pointer-events-auto' : 'fixed inset-y-0 right-0 w-[80vw] sm:w-80 translate-x-full opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto lg:translate-x-0 lg:relative'
     ]">
@@ -19,7 +19,7 @@
                <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
         </div>
-        <button v-if="!isCollapsed" @click="isCollapsed = true" class="hidden lg:flex w-8 h-8 items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition-all">
+        <button v-if="!isCollapsed" @click="isCollapsed = true" class="hidden lg:flex w-9 h-9 items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-300 dark:hover:text-white border border-slate-200/80 dark:border-white/10 transition-all">
            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
         </button>
       </div>
@@ -112,18 +112,18 @@
       </nav>
 
       <!-- Logout / User Section -->
-      <div class="p-6 border-t border-slate-100 dark:border-white/5 bg-rose-50/50 dark:bg-rose-950/20 mt-auto">
-        <button @click="logout" class="nav-link text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-500/10 hover:text-rose-700 w-full rounded-xl transition-all" :class="{ 'collapsed': isCollapsed }" data-tip="Logout">
-          <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-          <span v-if="!isCollapsed" class="font-black text-right flex-1 whitespace-nowrap">چوونە دەرەوە</span>
+      <div class="p-4 border-t border-slate-200 dark:border-white/5 bg-slate-50/70 dark:bg-rose-950/20 mt-auto">
+        <button @click="logout" class="logout-btn w-full rounded-xl transition-all" :class="{ 'collapsed': isCollapsed }" data-tip="Logout">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          <span v-if="!isCollapsed" class="font-bold text-right flex-1 whitespace-nowrap">چوونە دەرەوە</span>
         </button>
       </div>
     </aside>
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col relative bg-slate-50 dark:bg-slate-950 overflow-hidden transition-colors duration-300">
+    <main class="flex-1 flex flex-col relative bg-[#EEF2F6] dark:bg-slate-950 overflow-hidden transition-colors duration-300">
        <!-- Header -->
-       <header class="h-16 md:h-20 flex items-center justify-between px-4 md:px-10 border-b border-slate-200/80 dark:border-white/5 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl relative z-40 transition-colors duration-300">
+       <header class="h-16 md:h-20 flex items-center justify-between px-4 md:px-10 border-b border-slate-200 dark:border-white/5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl relative z-40 shadow-[0_1px_10px_rgba(15,23,42,0.04)] dark:shadow-none transition-colors duration-300">
           <div class="flex items-center gap-4">
              <!-- Mobile Toggle -->
              <button @click="isMobileMenuOpen = true" class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-slate-100 text-slate-600">
@@ -532,22 +532,64 @@ onBeforeUnmount(() => {
   gap: 0.9rem;
   padding: 0.78rem 1rem;
   border-radius: 1rem;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   line-height: 1.5;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  color: #cbd5e1;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #334155;
   border: 1px solid transparent;
 }
 .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: white;
-  transform: translateX(-4px);
+  background-color: #f1f5f9;
+  color: #0f172a;
+  transform: translateX(-3px);
 }
-.nav-link.active { 
-  background-color: rgba(16, 185, 129, 0.08);
-  color: #10b981;
-  border: 1px solid rgba(16, 185, 129, 0.15);
-  box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.1);
+.nav-link.active {
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 4px 14px -4px rgba(5, 150, 105, 0.2);
+}
+:global(.dark) .nav-link {
+  color: #cbd5e1;
+}
+:global(.dark) .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+:global(.dark) .nav-link.active {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.15);
+}
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.78rem 1rem;
+  font-size: 0.92rem;
+  background-color: #fff1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+.logout-btn:hover {
+  background-color: #e11d48;
+  color: #ffffff;
+  border-color: #e11d48;
+}
+:global(.dark) .logout-btn {
+  background-color: rgba(244, 63, 94, 0.1);
+  color: #fb7185;
+  border-color: rgba(244, 63, 94, 0.2);
+}
+:global(.dark) .logout-btn:hover {
+  background-color: rgba(244, 63, 94, 0.22);
+  color: #ffffff;
+}
+.logout-btn.collapsed {
+  justify-content: center;
+  padding: 0.85rem;
+  gap: 0;
 }
 .nav-link.collapsed {
   justify-content: center;
