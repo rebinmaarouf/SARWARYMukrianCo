@@ -38,8 +38,12 @@
       </div>
     </header>
 
-    <!-- KEY PERFORMANCE INDICATORS (IUAS P&L) - Hidden from Cashier -->
-    <div v-if="can('view_reports')" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in">
+    <!-- ================================================================== -->
+    <!-- EXECUTIVE / ADMIN VIEW (Users with `view_reports` permission)       -->
+    <!-- ================================================================== -->
+    <template v-if="can('view_reports')">
+    <!-- KEY PERFORMANCE INDICATORS (IUAS P&L) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in">
        <!-- Revenue -->
        <div class="bg-white p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-slate-200/80 shadow-sm relative overflow-hidden group">
           <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2 md:mb-4">کۆی داهاتەکان</span>
@@ -80,8 +84,8 @@
        </div>
     </div>
 
-    <!-- SMART AGING DEBTS (چاودێری قەرزەکان) - Hidden from Cashier -->
-    <div v-if="can('view_reports') && agingDebts.length > 0" class="bg-white rounded-[3.5rem] border border-slate-200/80 p-8 shadow-sm animate-fade-in">
+    <!-- SMART AGING DEBTS (چاودێری قەرزەکان) -->
+    <div v-if="agingDebts.length > 0" class="bg-white rounded-[3.5rem] border border-slate-200/80 p-8 shadow-sm animate-fade-in">
       <div class="flex items-center justify-between mb-8">
          <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-rose-50 rounded-2xl flex items-center justify-center border border-rose-200">
@@ -139,8 +143,8 @@
 
     <!-- MAIN ANALYTICS CHART & VAULTS MONITOR -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-       <!-- SVG Advanced Multi-Stream Analytics Chart - Hidden from Cashier -->
-       <div v-if="can('view_reports')" class="lg:col-span-2 bg-white rounded-[3.5rem] border border-slate-200/80 p-10 relative overflow-hidden shadow-sm">
+       <!-- SVG Advanced Multi-Stream Analytics Chart -->
+       <div class="lg:col-span-2 bg-white rounded-[3.5rem] border border-slate-200/80 p-10 relative overflow-hidden shadow-sm">
           <div class="flex items-center justify-between mb-12 relative z-10">
              <div>
                 <h3 class="text-xl font-black text-slate-900">شیکاری دارایی (Financial Analytics)</h3>
@@ -246,8 +250,8 @@
           </router-link>
        </div>
 
-       <!-- Real-time Event Feed - Hidden from Cashier -->
-       <div v-if="can('view_reports')" class="lg:col-span-3 bg-white rounded-[3rem] border border-slate-200/80 overflow-hidden shadow-sm">
+       <!-- Real-time Event Feed -->
+       <div class="lg:col-span-3 bg-white rounded-[3rem] border border-slate-200/80 overflow-hidden shadow-sm">
           <div class="p-8 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
              <h3 class="text-lg font-black tracking-tight text-slate-900">جوڵەی ڕۆژنامەی گشتی (Live Journal)</h3>
              <div class="flex items-center gap-2">
@@ -303,12 +307,208 @@
           </div>
        </div>
     </div>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- STAFF / TELLER OPERATIONS WORKSPACE (No `view_reports` — 0% P&L)   -->
+    <!-- ================================================================== -->
+    <template v-else>
+      <!-- 1. LIVE OFFICIAL FX BOARD (READ-ONLY) -->
+      <section class="bg-white rounded-[2.5rem] border border-slate-200/80 p-6 md:p-8 shadow-sm animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center font-black text-lg">
+              💱
+            </div>
+            <div>
+              <h3 class="text-lg font-black text-slate-900 tracking-tight">تابلۆی نرخە فەرمییەکانی ئەمڕۆ</h3>
+              <p class="text-xs text-slate-500 font-semibold">نرخە جێگیرکراوەکانی سیستەم بۆ هەموو لقەکان (تەنها بۆ بینین)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-black text-slate-600">
+              🔒 تەنها بینین (Read-Only)
+            </span>
+            <span v-if="stats.meta?.branch_name" class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-black text-emerald-700">
+              📍 {{ stats.meta.branch_name }}
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div
+            v-for="c in fxBoardCurrencies"
+            :key="c.code"
+            class="bg-slate-50 hover:bg-emerald-50/40 border border-slate-200 hover:border-emerald-300 rounded-[1.8rem] p-5 transition-all"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-mono font-black text-slate-800">{{ c.code }}</span>
+              <span class="text-[10px] font-bold text-slate-500">{{ c.unitLabel }}</span>
+            </div>
+            <div dir="ltr" class="text-left">
+              <span class="text-2xl font-mono font-black text-slate-900 tabular-nums tracking-tight">{{ formatNum(c.blockRate) }}</span>
+              <span class="text-[10px] font-black text-emerald-700 ml-1">IQD</span>
+            </div>
+            <p class="text-[10px] text-slate-500 font-semibold mt-1.5 truncate">{{ c.name }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BALANCED VAULTS MONITOR + PERMISSION-AWARE QUICK ACTIONS -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 animate-fade-in">
+        <!-- Vaults Monitor (2/3 width) -->
+        <section
+          v-if="can('manage_vaults')"
+          class="lg:col-span-2 bg-white rounded-[2.5rem] md:rounded-[3rem] border border-slate-200/80 p-6 md:p-8 shadow-sm flex flex-col justify-between"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="text-xl font-black text-slate-900 tracking-tight">باڵانسی سندوقەکانی لقی کارا</h3>
+              <p class="text-xs text-slate-500 font-semibold mt-1">پارەی کاشی بەردەست لە ناو قاصەکاندا — نوێبوونەوەی ڕاستەوخۆ</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-4 py-2 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-black">
+                جوڵەکانی ئەمڕۆ: <span class="font-mono text-sm">{{ stats.meta?.today_ops ?? 0 }}</span>
+              </div>
+              <router-link
+                v-if="can('manage_accounts')"
+                to="/admin/accounts"
+                class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition-all"
+              >
+                هەموو حسابەکان ←
+              </router-link>
+            </div>
+          </div>
+
+          <div v-if="stats.vault_balances && stats.vault_balances.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div
+              v-for="v in stats.vault_balances"
+              :key="v.account_name + v.currency_code"
+              class="bg-slate-50 p-6 rounded-[2rem] border border-slate-200 hover:border-emerald-400/60 transition-all flex flex-col justify-between"
+            >
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-black text-slate-600">{{ v.account_name }}</span>
+                <span class="px-3 py-1 bg-white border border-slate-200 rounded-xl text-[11px] font-mono font-black text-emerald-700">{{ v.currency_code }}</span>
+              </div>
+              <h4 dir="ltr" class="text-3xl font-mono font-black tracking-tight tabular-nums text-right" :class="v.balance >= 0 ? 'text-slate-900' : 'text-rose-600'">
+                {{ formatNum(v.balance) }}
+              </h4>
+            </div>
+          </div>
+          <div v-else class="py-12 text-center bg-slate-50 rounded-[2rem] border border-dashed border-slate-200 text-slate-500 text-sm font-bold">
+            هێشتا هیچ باڵانسێک لە سندوقەکانی ئەم لقەدا تۆمار نەکراوە.
+          </div>
+        </section>
+
+        <!-- Permission-Aware Fast Command Center (1/3 width, or full-width if no vault perm) -->
+        <section
+          :class="can('manage_vaults') ? 'lg:col-span-1' : 'lg:col-span-3'"
+          class="bg-white rounded-[2.5rem] md:rounded-[3rem] border border-slate-200/80 p-6 md:p-8 shadow-sm flex flex-col justify-between"
+        >
+          <div>
+            <h3 class="text-lg font-black text-slate-900 tracking-tight mb-1">کردارە خێراکان</h3>
+            <p class="text-xs text-slate-500 font-semibold mb-6">بەشە بەردەستەکان بەپێی دەسەڵاتی ئەکاونتەکەت</p>
+
+            <div class="space-y-3">
+              <router-link
+                v-if="can('manage_exchange')"
+                to="/admin/exchange"
+                class="flex items-center justify-between p-4 bg-emerald-600 hover:bg-emerald-700 rounded-2xl text-white font-black shadow-lg shadow-emerald-600/20 transition-all"
+              >
+                <span>تێرمیناڵی ئاڵوگۆڕی دراو</span>
+                <span class="text-lg">⇄</span>
+              </router-link>
+
+              <router-link
+                v-if="can('manage_vouchers')"
+                to="/admin/vouchers"
+                class="flex items-center justify-between p-4 bg-blue-600 hover:bg-blue-700 rounded-2xl text-white font-black shadow-md shadow-blue-600/15 transition-all"
+              >
+                <span>وەسڵی قەبز و سەرف</span>
+                <span class="text-lg">🧾</span>
+              </router-link>
+
+              <router-link
+                v-if="can('manage_vaults')"
+                to="/admin/transfers"
+                class="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 text-slate-900 font-black transition-all"
+              >
+                <span>گواستنەوەی پارە (حەواڵە)</span>
+                <span class="text-lg">💸</span>
+              </router-link>
+
+              <router-link
+                to="/admin/registry"
+                class="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 text-slate-900 font-black transition-all"
+              >
+                <span>تۆماری گشتی (حەواڵەی هەوایی)</span>
+                <span class="text-lg">✈️</span>
+              </router-link>
+
+              <router-link
+                to="/admin/audit"
+                class="flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 rounded-2xl border border-slate-200 text-slate-900 font-black transition-all"
+              >
+                <span>ناوەندی وردبینی</span>
+                <span class="text-lg">📋</span>
+              </router-link>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 3. RECENT OPERATIONS FEED (NO PROFIT / NO P&L SHOWN!) -->
+      <section class="bg-white rounded-[2.5rem] md:rounded-[3rem] border border-slate-200/80 overflow-hidden shadow-sm animate-fade-in">
+        <div class="p-6 md:p-8 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg font-black text-slate-900 tracking-tight">دوایین مامەڵە تۆمارکراوەکان</h3>
+            <p class="text-xs text-slate-500 font-semibold mt-0.5">پوختەی خێرای دوایین وەسڵ و ئاڵوگۆڕەکانی لقی کارا (بەبێ داتای قازانج)</p>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[10px] font-black text-slate-600">
+            {{ recentStaffOps.length }} دوایین مامەڵە
+          </span>
+        </div>
+
+        <div v-if="recentStaffOps.length === 0" class="p-12 text-center text-slate-500 text-sm font-bold">
+          هێشتا هیچ مامەڵەیەک تۆمار نەکراوە — لە «کردارە خێراکان» دەست پێ بکە.
+        </div>
+
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-right border-collapse min-w-[700px]">
+            <thead>
+              <tr class="text-[10px] font-black text-slate-500 uppercase tracking-wider border-b border-slate-200 bg-slate-50/70">
+                <th class="px-6 py-4">جۆر</th>
+                <th class="px-6 py-4">ژمارە / ناسنامە</th>
+                <th class="px-6 py-4">حساب / کڕیار</th>
+                <th class="px-6 py-4 text-left">بڕی مامەڵە</th>
+                <th class="px-6 py-4 text-left">بەروار</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+              <tr v-for="op in recentStaffOps" :key="op.key" class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                  <span class="px-3 py-1 rounded-xl text-xs font-black border" :class="op.badgeClass">
+                    {{ op.label }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 font-mono font-black text-slate-700 text-xs">{{ op.ref }}</td>
+                <td class="px-6 py-4 font-bold text-slate-900">{{ op.party }}</td>
+                <td class="px-6 py-4 text-left font-mono font-black text-slate-900 tabular-nums" dir="ltr">
+                  {{ op.amountText }}
+                </td>
+                <td class="px-6 py-4 text-left font-mono text-xs font-bold text-slate-500">{{ op.dateText }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </template>
 
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, reactive, computed } from 'vue'
+import { ref, onMounted, onUnmounted, reactive, computed } from 'vue'
 import axios from '../../plugins/axios'
 import { useAuthStore } from '../../stores/auth'
 
@@ -318,10 +518,63 @@ function can(permission) {
 }
 
 const user = ref(null)
-const stats = ref({ summary: {}, vault_balances: [], chart_data: [] })
+const stats = ref({ summary: {}, vault_balances: [], chart_data: [], meta: {} })
 const journals = ref([])
 const agingDebts = ref([])
+const rawCurrencies = ref([])
+const recentExchanges = ref([])
+const recentVouchers = ref([])
 const filters = reactive({ period: '7d' })
+let clockTimer = null
+
+const fxBoardCurrencies = computed(() => {
+  return rawCurrencies.value
+    .filter(c => c.code !== 'IQD')
+    .map(c => {
+      const isIrr = c.code === 'IRR'
+      const blockSize = isIrr ? 10000000 : 100
+      const unitRate = Number(c.current_rate || c.exchange_rate_to_base || 0)
+      return {
+        code: c.code,
+        name: c.name,
+        unitLabel: isIrr ? '١٠ ملیۆن تمەن' : `١٠٠ ${c.code}`,
+        blockRate: Math.round(unitRate * blockSize)
+      }
+    })
+})
+
+const recentStaffOps = computed(() => {
+  const ops = []
+  for (const ex of recentExchanges.value.slice(0, 6)) {
+    ops.push({
+      key: `ex-${ex.id}`,
+      ts: new Date(ex.created_at || Date.now()).getTime(),
+      label: ex.type === 'buy' ? 'کڕینی دراو' : 'فرۆشتنی دراو',
+      badgeClass: ex.type === 'buy'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : 'bg-rose-50 text-rose-700 border-rose-200',
+      ref: `#${ex.id}`,
+      party: ex.client_name || ex.account?.name || 'نەقد (قاصە)',
+      amountText: `${formatNum(ex.primary_amount)} ${ex.primary_currency} → ${formatNum(ex.secondary_amount)} ${ex.secondary_currency}`,
+      dateText: formatDate(ex.created_at)
+    })
+  }
+  for (const v of recentVouchers.value.slice(0, 6)) {
+    ops.push({
+      key: `vc-${v.id}`,
+      ts: new Date(v.created_at || v.date || Date.now()).getTime(),
+      label: v.type === 'receipt' ? 'پسوڵەی قەبز' : 'پسوڵەی سەرف',
+      badgeClass: v.type === 'receipt'
+        ? 'bg-blue-50 text-blue-700 border-blue-200'
+        : 'bg-amber-50 text-amber-700 border-amber-200',
+      ref: v.voucher_number || `#${v.id}`,
+      party: v.account?.name || 'حساب',
+      amountText: `${formatNum(v.amount)} ${v.currency?.code || ''}`,
+      dateText: formatDate(v.date || v.created_at)
+    })
+  }
+  return ops.sort((a, b) => b.ts - a.ts).slice(0, 8)
+})
 
 const hasRedDebts = computed(() => agingDebts.value.some(d => d.status === 'red'))
 const redDebtsCount = computed(() => agingDebts.value.filter(d => d.status === 'red').length)
@@ -355,16 +608,46 @@ function generatePath(data, key, close) {
 
 async function fetchData() {
   try {
-    const [userRes, statsRes, journalsRes, agingRes] = await Promise.all([
+    const requests = [
       axios.get('/user'),
       axios.get('/dashboard/stats', { params: filters }),
-      axios.get('/journals', { params: { per_page: 8 } }),
-      axios.get('/dashboard/aging-debts')
-    ])
-    user.value = userRes.data
-    stats.value = statsRes.data
-    journals.value = journalsRes.data.data
-    agingDebts.value = agingRes.data
+      axios.get('/currencies')
+    ]
+
+    const wantsReports = can('view_reports')
+    if (wantsReports) {
+      requests.push(axios.get('/journals', { params: { per_page: 8 } }))
+      requests.push(axios.get('/dashboard/aging-debts'))
+    } else {
+      if (can('manage_exchange')) requests.push(axios.get('/exchanges'))
+      if (can('manage_vouchers')) requests.push(axios.get('/vouchers'))
+    }
+
+    const results = await Promise.allSettled(requests)
+    if (results[0]?.status === 'fulfilled') user.value = results[0].value.data
+    if (results[1]?.status === 'fulfilled') stats.value = results[1].value.data
+    if (results[2]?.status === 'fulfilled') {
+      rawCurrencies.value = results[2].value.data?.data || results[2].value.data || []
+    }
+
+    let idx = 3
+    if (wantsReports) {
+      if (results[idx]?.status === 'fulfilled') journals.value = results[idx].value.data?.data || []
+      idx++
+      if (results[idx]?.status === 'fulfilled') agingDebts.value = results[idx].value.data || []
+    } else {
+      if (can('manage_exchange')) {
+        if (results[idx]?.status === 'fulfilled') {
+          recentExchanges.value = results[idx].value.data?.data || results[idx].value.data || []
+        }
+        idx++
+      }
+      if (can('manage_vouchers')) {
+        if (results[idx]?.status === 'fulfilled') {
+          recentVouchers.value = results[idx].value.data?.data || results[idx].value.data || []
+        }
+      }
+    }
   } catch (e) { console.error(e) }
 }
 
@@ -378,10 +661,18 @@ function changePeriod(p) { filters.period = p; fetchData(); }
 function formatNum(val) { return new Intl.NumberFormat().format(parseFloat(val || 0)) }
 function formatDate(d) { return new Date(d).toLocaleDateString('ku-IQ', { month: 'short', day: 'numeric' }) }
 
+const handleFxRefresh = () => { fetchData() }
+
 onMounted(() => {
   fetchData()
   updateTime()
-  setInterval(updateTime, 1000)
+  clockTimer = setInterval(updateTime, 1000)
+  window.addEventListener('fx-rates-updated', handleFxRefresh)
+})
+
+onUnmounted(() => {
+  if (clockTimer) clearInterval(clockTimer)
+  window.removeEventListener('fx-rates-updated', handleFxRefresh)
 })
 </script>
 

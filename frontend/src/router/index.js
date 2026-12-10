@@ -98,12 +98,14 @@ const routes = [
       {
         path: 'users',
         name: 'UserManager',
-        component: () => import('../views/admin/UserManager.vue')
+        component: () => import('../views/admin/UserManager.vue'),
+        meta: { permission: 'view_users' }
       },
       {
         path: 'roles',
         name: 'RoleManager',
-        component: () => import('../views/admin/RoleManager.vue')
+        component: () => import('../views/admin/RoleManager.vue'),
+        meta: { permission: 'view_roles' }
       }
     ]
   },

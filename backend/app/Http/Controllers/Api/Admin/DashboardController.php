@@ -18,34 +18,44 @@ class DashboardController extends Controller
      */
     public function getStats(Request $request)
     {
+        $user = auth()->user();
+        $canViewReports = $user && (
+            $user->email === 'rebin.maaruf@gmail.com'
+            || $user->hasRole('Super Admin')
+            || $user->can('view_reports')
+        );
+
         $period = $request->input('period', '7d'); // 7d, 30d, 1y
         $latestRate = ExchangeRateService::getUsdRate();
-        
-        // 1. Core Financial Aggregates (Valued in IQD) using authoritative Account::iuasGroup()
-        // Revenue (type = 'revenue' / IUAS Group 4)
-        $revenueIQD = $this->calculateSumByGroup('revenues');
-        // Expenses (type = 'expense' / IUAS Group 3 & 5) — never misclassifies client accounts like 5555
-        $expenseIQD = $this->calculateSumByGroup('expenses');
-        $netProfitIQD = $revenueIQD - $expenseIQD;
+        $activeBranch = $user?->branch_id ? \App\Models\Branch::find($user->branch_id) : null;
 
-        // 2. Real-time Vault Monitor (Branch-Aware)
-        $vaultBalances = $this->getVaultBalances();
-
-        // 3. Time-Series Analytics (Revenue vs Expense)
-        $chartData = $this->getChartData($period, $latestRate);
-
-        return response()->json([
-            'summary' => [
+        // 1. Core Financial Aggregates (IUAS P&L) — strictly restricted to users with view_reports
+        $summary = null;
+        $chartData = [];
+        if ($canViewReports) {
+            $revenueIQD = $this->calculateSumByGroup('revenues');
+            $expenseIQD = $this->calculateSumByGroup('expenses');
+            $netProfitIQD = $revenueIQD - $expenseIQD;
+            $summary = [
                 'revenue_iqd' => round($revenueIQD, 2),
                 'expense_iqd' => round($expenseIQD, 2),
                 'net_profit_iqd' => round($netProfitIQD, 2),
                 'net_profit_usd' => round($netProfitIQD / $latestRate, 2),
-            ],
+            ];
+            $chartData = $this->getChartData($period, $latestRate);
+        }
+
+        // 2. Real-time Vault Monitor (Branch-Aware)
+        $vaultBalances = $this->getVaultBalances();
+
+        return response()->json([
+            'summary' => $summary,
             'vault_balances' => $vaultBalances,
             'chart_data' => $chartData,
             'meta' => [
                 'exchange_rate' => $latestRate,
                 'period' => $period,
+                'branch_name' => $activeBranch?->name ?? 'لقی سەرەکی',
                 'total_accounts' => Account::count(),
                 'today_ops' => JournalEntry::where('date', Carbon::today()->toDateString())->count()
             ]
