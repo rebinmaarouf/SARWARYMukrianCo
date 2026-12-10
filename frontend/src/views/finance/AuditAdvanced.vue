@@ -223,8 +223,8 @@
               <span class="text-[10px] font-black text-amber-600 dark:text-amber-500 uppercase tracking-wider block">کۆی قازانجی عمولە (Total Commission)</span>
               <p class="text-xl font-black text-slate-900 dark:text-white">{{ formatNum(totalCommissionIQD) }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">IQD</span></p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center font-black text-lg shadow-xs">
-              💰
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             </div>
           </div>
           <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/5 shadow-sm p-6 rounded-3xl flex items-center justify-between gap-4 hover:border-blue-500 transition-all">
@@ -234,8 +234,8 @@
                 {{ totalExchangeProfitIQD >= 0 ? '+' : '' }}{{ formatNum(totalExchangeProfitIQD) }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">IQD</span>
               </p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center font-black text-lg shadow-xs">
-              💱
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
             </div>
           </div>
           <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/5 shadow-sm p-6 rounded-3xl flex items-center justify-between gap-4 hover:border-emerald-500 transition-all">
@@ -243,8 +243,8 @@
               <span class="text-[10px] font-black text-emerald-600 dark:text-emerald-500 uppercase tracking-wider block">تێکڕای نرخی ئاڵوگۆڕ (IQD to USD Rate)</span>
               <p class="text-xl font-black text-slate-900 dark:text-white">{{ formatNum(data.exchange_rate) }} <span class="text-xs font-bold text-slate-500 dark:text-slate-400">IQD / $1</span></p>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-black text-lg shadow-xs">
-              📊
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
             </div>
           </div>
         </div>
