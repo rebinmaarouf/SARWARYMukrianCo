@@ -184,17 +184,19 @@
                         <span v-if="currentBranch?.id === b.id" class="inline-block w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span>
                       </button>
 
-                      <div class="h-px bg-slate-100 dark:bg-white/5 my-1"></div>
-                      
-                      <!-- Global Consolidation Option -->
-                      <button @click="handleBranchSwitch(null)"
-                        class="w-full text-right p-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/30 flex items-center justify-between group/item transition-all border border-transparent hover:border-emerald-100 dark:hover:border-emerald-500/30">
-                        <span class="flex flex-col">
-                           <span class="text-xs font-black text-emerald-700 dark:text-emerald-400">هەموو لقەکان (Consolidated)</span>
-                           <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">بینینی کۆی گشتی داتاکان</span>
-                        </span>
-                        <span v-if="!currentBranch" class="inline-block w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
-                      </button>
+                      <template v-if="auth.isSuperAdmin || branches.length > 1">
+                        <div class="h-px bg-slate-100 dark:bg-white/5 my-1"></div>
+                        
+                        <!-- Global Consolidation Option (Super Admin or Multi-Branch only) -->
+                        <button @click="handleBranchSwitch(null)"
+                          class="w-full text-right p-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/30 flex items-center justify-between group/item transition-all border border-transparent hover:border-emerald-100 dark:hover:border-emerald-500/30">
+                          <span class="flex flex-col">
+                             <span class="text-xs font-black text-emerald-700 dark:text-emerald-400">هەموو لقەکان (Consolidated)</span>
+                             <span class="text-[9px] font-bold text-slate-500 dark:text-slate-400">بینینی کۆی گشتی داتاکان</span>
+                          </span>
+                          <span v-if="!currentBranch" class="inline-block w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+                        </button>
+                      </template>
                    </div>
                 </div>
               </div>

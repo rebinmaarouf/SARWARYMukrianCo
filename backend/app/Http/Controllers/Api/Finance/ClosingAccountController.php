@@ -16,9 +16,20 @@ class ClosingAccountController extends Controller
         $branchId = $request->input('branch_id');
 
         $user = auth()->user();
-        // Branch isolation for managers
-        if ($user && !$user->hasRole('Super Admin') && $user->branch_id) {
-            $branchId = $user->branch_id;
+        $isSuperAdmin = $user && ($user->hasRole('Super Admin') || $user->email === 'rebin.maaruf@gmail.com');
+        $allowedBranchIds = [];
+
+        if ($user && !$isSuperAdmin) {
+            $allowedBranchIds = $user->branches()->pluck('branches.id')->map(fn ($id) => (int) $id)->toArray();
+            if ($user->branch_id && !in_array((int) $user->branch_id, $allowedBranchIds, true)) {
+                $allowedBranchIds[] = (int) $user->branch_id;
+            }
+
+            if (count($allowedBranchIds) === 1) {
+                $branchId = $allowedBranchIds[0];
+            } elseif ($branchId && !in_array((int) $branchId, $allowedBranchIds, true)) {
+                $branchId = $user->branch_id ?: ($allowedBranchIds[0] ?? -1);
+            }
         }
 
         $query = DB::table('journal_entries')
@@ -27,6 +38,8 @@ class ClosingAccountController extends Controller
 
         if ($branchId) {
             $query->where('branch_id', $branchId);
+        } elseif ($user && !$isSuperAdmin) {
+            $query->whereIn('branch_id', !empty($allowedBranchIds) ? $allowedBranchIds : [-1]);
         }
 
         $balances = $query->select('account_id', 'currency_id', DB::raw('SUM(debit - credit) as balance'))

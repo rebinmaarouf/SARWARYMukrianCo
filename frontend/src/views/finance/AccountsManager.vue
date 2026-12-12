@@ -249,8 +249,8 @@
                 </div>
               </div>
 
-              <!-- Step 3: Global vs Branch Assignment -->
-              <div v-if="['vault', 'client', 'expense', 'revenue', 'equity'].includes(activeForm.type)" class="flex items-center gap-3 bg-slate-50 dark:bg-white/5 p-4 rounded-2xl border border-slate-200 dark:border-blue-400/15 shadow-xs">
+              <!-- Step 3: Global vs Branch Assignment (Global toggle strictly for Super Admin) -->
+              <div v-if="auth.isSuperAdmin && ['vault', 'client', 'expense', 'revenue', 'equity'].includes(activeForm.type)" class="flex items-center gap-3 bg-slate-50 dark:bg-white/5 p-4 rounded-2xl border border-slate-200 dark:border-blue-400/15 shadow-xs">
                 <input v-model="activeForm.is_global" id="is_global_checkbox" type="checkbox" class="w-5 h-5 text-blue-600 bg-white border-slate-300 rounded focus:ring-blue-600 cursor-pointer" />
                 <label for="is_global_checkbox" class="text-xs font-black text-slate-700 dark:text-slate-200 cursor-pointer select-none">
                   ئەم حیسابە وەک گشتی (Global) لە هەموو لقەکاندا دەرکەوێت
@@ -258,8 +258,13 @@
               </div>
 
               <div v-if="!activeForm.is_global" class="space-y-2">
-                <label class="text-xs font-black text-slate-600 dark:text-slate-300 px-1">بۆ کام لق (Branch)</label>
-                <select v-model="activeForm.branch_id" :required="!activeForm.is_global" class="w-full bg-white dark:bg-[#071133] border border-slate-200 dark:border-blue-400/20 rounded-2xl px-5 py-3.5 text-slate-900 dark:text-white font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer shadow-xs">
+                <div class="flex items-center justify-between px-1">
+                  <label class="text-xs font-black text-slate-600 dark:text-slate-300">بۆ کام لق (Branch)</label>
+                  <span v-if="!auth.isSuperAdmin && branches.length <= 1" class="text-[10px] font-black text-sky-600 dark:text-sky-300 bg-sky-500/10 border border-sky-500/25 px-2.5 py-0.5 rounded-lg">
+                    🔒 تایبەت بە لقی خۆت
+                  </span>
+                </div>
+                <select v-model="activeForm.branch_id" :disabled="!auth.isSuperAdmin && branches.length <= 1" :required="!activeForm.is_global" class="w-full bg-white dark:bg-[#071133] border border-slate-200 dark:border-blue-400/20 rounded-2xl px-5 py-3.5 text-slate-900 dark:text-white font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer shadow-xs disabled:opacity-75 disabled:cursor-not-allowed">
                   <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }} ({{ b.location }})</option>
                 </select>
               </div>

@@ -161,8 +161,27 @@ class AccountController extends Controller
     {
         $this->authorizeAccountAction('create accounts');
 
-        $isGlobal = (bool) $request->boolean('is_global');
-        $branchId = $isGlobal ? null : ($request->input('branch_id') ?? auth()->user()?->branch_id);
+        $user = auth()->user();
+        $isSuperAdmin = $user && ($user->hasRole('Super Admin') || $user->email === 'rebin.maaruf@gmail.com');
+
+        // Zero-Trust Branch Isolation: Only Super Admin may create Global accounts or target any branch
+        $isGlobal = $isSuperAdmin ? (bool) $request->boolean('is_global') : false;
+        $requestedBranchId = $request->input('branch_id') ?? $user?->branch_id;
+
+        if (!$isSuperAdmin) {
+            $allowedBranchIds = $user
+                ? $user->branches()->pluck('branches.id')->map(fn ($id) => (int) $id)->toArray()
+                : [];
+            if ($user?->branch_id && !in_array((int) $user->branch_id, $allowedBranchIds, true)) {
+                $allowedBranchIds[] = (int) $user->branch_id;
+            }
+            if ($requestedBranchId && !in_array((int) $requestedBranchId, $allowedBranchIds, true)) {
+                abort(403, 'دەسەڵاتی دروستکردنی حیسابت بۆ ئەم لقە نییە!');
+            }
+            $branchId = $requestedBranchId ? (int) $requestedBranchId : ($allowedBranchIds[0] ?? null);
+        } else {
+            $branchId = $isGlobal ? null : $requestedBranchId;
+        }
 
         $validated = $request->validate([
             'code' => [
@@ -240,8 +259,33 @@ class AccountController extends Controller
     {
         $this->authorizeAccountAction('edit accounts');
 
-        $isGlobal = $request->has('is_global') ? (bool) $request->boolean('is_global') : (bool) $account->is_global;
-        $branchId = $isGlobal ? null : ($request->has('branch_id') ? $request->input('branch_id') : $account->branch_id);
+        $user = auth()->user();
+        $isSuperAdmin = $user && ($user->hasRole('Super Admin') || $user->email === 'rebin.maaruf@gmail.com');
+
+        // Zero-Trust Branch Isolation on account edits
+        if (!$isSuperAdmin) {
+            if ($account->is_global) {
+                abort(403, 'تەنها سوپەر ئەدمین دەتوانێت دەستکاری حیسابی گشتی (Global) بکات!');
+            }
+            $allowedBranchIds = $user
+                ? $user->branches()->pluck('branches.id')->map(fn ($id) => (int) $id)->toArray()
+                : [];
+            if ($user?->branch_id && !in_array((int) $user->branch_id, $allowedBranchIds, true)) {
+                $allowedBranchIds[] = (int) $user->branch_id;
+            }
+            if ($account->branch_id && !in_array((int) $account->branch_id, $allowedBranchIds, true)) {
+                abort(403, 'دەسەڵاتی دەستکاریکردنی حیسابی لقی ترت نییە!');
+            }
+            $isGlobal = false;
+            $requestedBranchId = $request->has('branch_id') ? $request->input('branch_id') : $account->branch_id;
+            if ($requestedBranchId && !in_array((int) $requestedBranchId, $allowedBranchIds, true)) {
+                abort(403, 'دەسەڵاتی گواستنەوەی حیساب بۆ لقی ترت نییە!');
+            }
+            $branchId = $requestedBranchId ? (int) $requestedBranchId : $account->branch_id;
+        } else {
+            $isGlobal = $request->has('is_global') ? (bool) $request->boolean('is_global') : (bool) $account->is_global;
+            $branchId = $isGlobal ? null : ($request->has('branch_id') ? $request->input('branch_id') : $account->branch_id);
+        }
 
         // Core IUAS Protection: Prevent accidentally changing type of system accounts (e.g., 401 revenue -> vault)
         if (

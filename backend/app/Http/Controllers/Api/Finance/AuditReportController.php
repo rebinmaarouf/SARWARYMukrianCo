@@ -18,14 +18,26 @@ class AuditReportController extends Controller
         $toDate = $request->input('to_date', Carbon::today()->toDateString());
         
         $user = auth()->user();
-        $activeBranch = $user->branch_id ? \App\Models\Branch::find($user->branch_id) : null;
-        
-        // Secure Scoping: Sub-branch users are strictly restricted to their own branch
-        if ($activeBranch && !$activeBranch->is_main) {
-            $branchId = $activeBranch->id;
-        } else {
-            // Main branch / HQ auditors can view all or filter by specific branch
+        $isSuperAdmin = $user && ($user->hasRole('Super Admin') || $user->email === 'rebin.maaruf@gmail.com');
+
+        // Zero-Trust Branch Isolation: Never rely on is_main; strictly enforce Super Admin or authorized branches
+        if ($isSuperAdmin) {
             $branchId = $request->input('branch_id'); // null or 'all' for consolidated
+        } else {
+            $allowedBranchIds = $user
+                ? $user->branches()->pluck('branches.id')->map(fn ($id) => (int) $id)->toArray()
+                : [];
+            if ($user?->branch_id && !in_array((int) $user->branch_id, $allowedBranchIds, true)) {
+                $allowedBranchIds[] = (int) $user->branch_id;
+            }
+
+            $requested = $request->input('branch_id');
+            if ($requested && $requested !== 'all' && in_array((int) $requested, $allowedBranchIds, true)) {
+                $branchId = (int) $requested;
+            } else {
+                // Single-branch user (including Khanqa managers) is strictly locked to their branch
+                $branchId = $user?->branch_id ?: ($allowedBranchIds[0] ?? -1);
+            }
         }
         
         // Get authoritative live official market rate for USD across all branches

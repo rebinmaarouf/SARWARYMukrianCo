@@ -997,8 +997,10 @@ const canVerifyIntegrity = computed(() => {
 })
 
 const isBranchLocked = computed(() => {
-  const activeBranch = branches.value.find(b => b.id == authStore.user?.branch_id)
-  return activeBranch ? !activeBranch.is_main : false
+  if (authStore.isSuperAdmin || authStore.user?.email === 'rebin.maaruf@gmail.com') {
+    return false
+  }
+  return branches.value.length <= 1
 })
 
 const profitMargin = computed(() => {
