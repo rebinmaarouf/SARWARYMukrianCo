@@ -93,6 +93,68 @@ class AccountController extends Controller
     }
 
     /**
+     * Authoritative IUAS (Iraqi Unified Accounting System) code prefixes by account type.
+     */
+    private const IUAS_PREFIXES = [
+        'client'  => ['prefix' => '161', 'pad' => 3, 'label' => 'کڕیار و وەکیلەکان (161xxx)'],
+        'vault'   => ['prefix' => '181', 'pad' => 2, 'label' => 'قاسە و سندوقەکان (181xx)'],
+        'equity'  => ['prefix' => '211', 'pad' => 2, 'label' => 'سەرمایە و هاوبەشەکان (211xx)'],
+        'expense' => ['prefix' => '321', 'pad' => 2, 'label' => 'مەسروفاتەکان (321xx)'],
+        'revenue' => ['prefix' => '401', 'pad' => 2, 'label' => 'داهات و قازانجەکان (401xx)'],
+        'general' => ['prefix' => '191', 'pad' => 2, 'label' => 'حیسابی گشتی (191xx)'],
+    ];
+
+    /**
+     * Core IUAS system account codes whose accounting `type` must never be altered.
+     */
+    private const PROTECTED_SYSTEM_CODES = ['181', '211', '281', '321', '384', '401', '484', '9999'];
+
+    /**
+     * Suggest the next clean, conflict-free IUAS code for a given account type.
+     */
+    public function nextCode(Request $request)
+    {
+        $type = strtolower((string) $request->input('type', 'client'));
+        $spec = self::IUAS_PREFIXES[$type] ?? self::IUAS_PREFIXES['client'];
+        $prefix = $spec['prefix'];
+        $pad = $spec['pad'];
+        $expectedLen = strlen($prefix) + $pad;
+
+        // Inspect all active (non-deleted) accounts across all branches to avoid any code collision
+        $existingCodes = DB::table('accounts')
+            ->whereNull('deleted_at')
+            ->where('code', 'LIKE', $prefix . '%')
+            ->pluck('code');
+
+        $maxSeq = 0;
+        foreach ($existingCodes as $c) {
+            $c = trim((string) $c);
+            if (strlen($c) >= $expectedLen && ctype_digit($c) && str_starts_with($c, $prefix)) {
+                $seq = (int) substr($c, strlen($prefix));
+                if ($seq > $maxSeq) {
+                    $maxSeq = $seq;
+                }
+            }
+        }
+
+        $nextSeq = $maxSeq + 1;
+        $suggested = $prefix . str_pad((string) $nextSeq, $pad, '0', STR_PAD_LEFT);
+
+        // Safety loop in case a custom code already occupies that exact string
+        while (DB::table('accounts')->whereNull('deleted_at')->where('code', $suggested)->exists()) {
+            $nextSeq++;
+            $suggested = $prefix . str_pad((string) $nextSeq, $pad, '0', STR_PAD_LEFT);
+        }
+
+        return response()->json([
+            'type' => $type,
+            'prefix' => $prefix,
+            'suggested_code' => $suggested,
+            'iuas_label' => $spec['label'],
+        ]);
+    }
+
+    /**
      * Store a newly created account.
      */
     public function store(Request $request)
@@ -104,7 +166,7 @@ class AccountController extends Controller
 
         $validated = $request->validate([
             'code' => [
-                'nullable',
+                'required',
                 'string',
                 'max:50',
                 Rule::unique('accounts', 'code')
@@ -113,7 +175,9 @@ class AccountController extends Controller
                         if ($isGlobal || !$branchId) {
                             $q->where('is_global', true);
                         } else {
-                            $q->where('branch_id', $branchId);
+                            $q->where(function ($sub) use ($branchId) {
+                                $sub->where('branch_id', $branchId)->orWhere('is_global', true);
+                            });
                         }
                     }),
             ],
@@ -129,6 +193,13 @@ class AccountController extends Controller
             'parent_id' => 'nullable|exists:accounts,id',
             'branch_id' => 'nullable|integer',
             'is_global' => 'nullable|boolean'
+        ], [
+            'code.required' => 'کۆدی حیساب پێویستە بنووسرێت (دەتوانیت دوگمەی پێشنیاری ئۆتۆماتیکی موەحەد بەکاربهێنیت).',
+            'code.unique' => 'ئەم کۆدە پێشتر بۆ حیسابێکی تر بەکارهاتووە! تکایە کۆدێکی تر بنووسە یان کلیک لە پێشنیاری ئۆتۆماتیک بکە تا دووبارە نەبێتەوە.',
+            'name.required' => 'ناوی حیساب نابێت بەتاڵ بێت.',
+            'name.unique' => 'حیسابێک بەم ناوەوە پێشتر تۆمارکراوە! تکایە ناوێکی جیاواز بنووسە تا تێکەڵی حیسابی تر نەبێت.',
+            'type.required' => 'تکایە جۆری حیساب دیاری بکە.',
+            'type.in' => 'جۆری حیسابی هەڵبژێردراو دروست نییە.',
         ]);
 
         $validated['is_global'] = $isGlobal;
@@ -136,7 +207,7 @@ class AccountController extends Controller
 
         $account = Account::create($validated);
 
-        return response()->json($account, 201);
+        return response()->json($account->load(['parent', 'branch']), 201);
     }
 
     public function show(Account $account)
@@ -172,6 +243,17 @@ class AccountController extends Controller
         $isGlobal = $request->has('is_global') ? (bool) $request->boolean('is_global') : (bool) $account->is_global;
         $branchId = $isGlobal ? null : ($request->has('branch_id') ? $request->input('branch_id') : $account->branch_id);
 
+        // Core IUAS Protection: Prevent accidentally changing type of system accounts (e.g., 401 revenue -> vault)
+        if (
+            in_array((string) $account->code, self::PROTECTED_SYSTEM_CODES, true)
+            && $request->filled('type')
+            && strtolower((string) $request->input('type')) !== strtolower((string) $account->type)
+        ) {
+            return response()->json([
+                'message' => "ناتوانیت جۆری حیسابی بنەڕەتی سیستەم («{$account->code} - {$account->name}») بگۆڕیت چونکە ژمێریاری موەحەد تێکدەدات! تەنها دەتوانیت ناوەکەی بگۆڕیت.",
+            ], 422);
+        }
+
         $validated = $request->validate([
             'name' => [
                 'nullable',
@@ -190,7 +272,9 @@ class AccountController extends Controller
                         if ($isGlobal || !$branchId) {
                             $q->where('is_global', true);
                         } else {
-                            $q->where('branch_id', $branchId);
+                            $q->where(function ($sub) use ($branchId) {
+                                $sub->where('branch_id', $branchId)->orWhere('is_global', true);
+                            });
                         }
                     })
                     ->ignore($account->id),
@@ -199,6 +283,10 @@ class AccountController extends Controller
             'address' => 'nullable|string|max:500',
             'branch_id' => 'nullable|integer',
             'is_global' => 'nullable|boolean'
+        ], [
+            'code.unique' => 'ئەم کۆدە پێشتر بۆ حیسابێکی تر بەکارهاتووە! تکایە کۆدێکی جیاواز بنووسە.',
+            'name.unique' => 'حیسابێکی تر بەم ناوەوە هەیە! تکایە ناوێکی جیاواز هەڵبژێرە.',
+            'type.in' => 'جۆری حیسابەکە دروست نییە.',
         ]);
 
         $payload = [];
@@ -237,6 +325,13 @@ class AccountController extends Controller
     public function destroy(Account $account)
     {
         $this->authorizeAccountAction('delete accounts');
+
+        // Core IUAS Protection: Prevent deleting foundational system accounts
+        if (in_array((string) $account->code, self::PROTECTED_SYSTEM_CODES, true)) {
+            return response()->json([
+                'error' => "ناتوانیت حیسابی بنەڕەتی سیستەم («{$account->code} - {$account->name}») بسڕیتەوە چونکە سیستەمی موەحەد پێویستی پێیەتی!",
+            ], 422);
+        }
 
         // Safety check: Don't delete accounts with journal entries
         if ($account->journalEntries()->exists()) {

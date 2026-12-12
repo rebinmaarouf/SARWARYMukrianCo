@@ -47,6 +47,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('audit-advanced/verify', [AuditReportController::class, 'verifyIntegrity']);
     Route::get('smart-analytics', [\App\Http\Controllers\Api\Finance\SmartAnalyticsController::class, 'index']);
     Route::get('accounts/recalculate', [AccountController::class, 'recalculateBalances']);
+    Route::get('accounts/next-code', [AccountController::class, 'nextCode']);
     Route::apiResource('accounts', AccountController::class);
     Route::post('transfers/{transfer}/reverse', [TransferController::class, 'reverse']);
     Route::apiResource('transfers', TransferController::class);

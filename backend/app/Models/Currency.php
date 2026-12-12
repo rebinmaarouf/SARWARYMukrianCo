@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Traits\HasAudit;
 
 class Currency extends Model
 {
+    use HasAudit;
     protected $fillable = [
         'name',
         'code',

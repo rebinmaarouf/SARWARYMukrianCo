@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\BelongsToBranch;
+use App\Traits\HasAudit;
 
 class Voucher extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToBranch;
+    use HasFactory, SoftDeletes, BelongsToBranch, HasAudit;
 
     protected $fillable = [
         'voucher_number',

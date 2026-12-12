@@ -6,7 +6,7 @@
         <h1 class="text-3xl font-black text-slate-900 tracking-tight">بەڕێوەبردنی حیسابات</h1>
         <p class="text-slate-500 font-medium mt-1">لیستی هەموو قاسەکان، وەکیلەکان، و مەسروفاتەکان لە یەک خشتەدا</p>
       </div>
-      <button v-if="can('create accounts')" @click="showCreateModal = true"
+      <button v-if="can('create accounts')" @click="openCreateModal"
         class="px-8 py-4 bg-emerald-600 text-white font-black rounded-2xl shadow-lg shadow-emerald-600/10 hover:bg-emerald-700 active:scale-95 transition-all flex items-center gap-3">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"/></svg>
         زیادکردنی حیسابی نوێ
@@ -117,72 +117,174 @@
       </div>
     </div>
 
-    <!-- Create/Edit Account Modal -->
+    <!-- Create/Edit Account Modal (Smart IUAS Wizard + Live Guards) -->
     <Teleport to="body">
       <Transition name="modal">
-        <div v-if="showCreateModal || editingAccount" class="fixed inset-0 z-[100] flex items-center justify-center p-6">
-          <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" @click="closeModals"></div>
+        <div v-if="showCreateModal || editingAccount" class="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6">
+          <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-md" @click="closeModals"></div>
           
-          <div class="relative bg-white border border-slate-200 rounded-[2.5rem] shadow-2xl w-full max-w-xl p-10 overflow-hidden group font-sans">
-            <div class="absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl -mr-16 -mt-16" :class="editingAccount ? 'bg-blue-600/10' : 'bg-emerald-600/10'"></div>
+          <div class="relative bg-white dark:bg-[#0B1742] border border-slate-200 dark:border-blue-400/20 rounded-[2.5rem] shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 md:p-9 group font-sans">
+            <div class="absolute top-0 right-0 w-40 h-40 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" :class="editingAccount ? 'bg-blue-600/15' : 'bg-emerald-500/15'"></div>
             
-            <div dir="rtl" class="text-right mb-8">
-              <h2 class="text-2xl font-black text-slate-900">{{ editingAccount ? 'دەستکاری حیساب' : 'زیادکردنی حیسابی نوێ' }}</h2>
-              <p class="text-slate-500 text-sm font-medium">زانیارییەکانی حیسابەکە بە وردی پڕ بکەرەوە</p>
+            <div dir="rtl" class="flex items-start justify-between gap-4 mb-6 relative z-10">
+              <div class="text-right">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black mb-2"
+                     :class="editingAccount ? 'bg-blue-500/15 text-blue-600 dark:text-sky-300 border border-blue-500/25' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'">
+                  <span class="w-1.5 h-1.5 rounded-full animate-pulse" :class="editingAccount ? 'bg-blue-500' : 'bg-emerald-500'"></span>
+                  سیستەمی موەحەدی عێراقی (IUAS Smart Guard)
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 dark:text-white">{{ editingAccount ? 'دەستکاری حیساب' : 'زیادکردنی حیسابی نوێ' }}</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs md:text-sm font-medium mt-0.5">سیستەم خۆکارانە کۆدی موەحەدت بۆ پێشنیار دەکات و ڕێگری لە دووبارەبوونەوە دەکات</p>
+              </div>
+              <button type="button" @click="closeModals" class="p-2.5 rounded-2xl bg-slate-100 dark:bg-white/5 hover:bg-rose-500/15 text-slate-500 dark:text-slate-300 hover:text-rose-500 border border-slate-200 dark:border-white/10 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
             </div>
 
-            <form @submit.prevent="editingAccount ? updateAccount() : submitAccount()" class="space-y-6" dir="rtl">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-                <div class="space-y-2">
-                  <label class="text-xs font-black text-slate-500 uppercase tracking-widest px-2">ناوی حیساب</label>
-                  <input v-model="activeForm.name" required type="text" placeholder="بۆ نموونە: کۆمپانیای ناترۆن" 
-                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-slate-900 font-bold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition-all shadow-xs" />
-                </div>
-                <div class="space-y-2">
-                  <label class="text-xs font-black text-slate-500 uppercase tracking-widest px-2">کۆدی حیساب</label>
-                  <input v-model="activeForm.code" type="text" placeholder="بۆ نموونە: 101" 
-                    class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-slate-900 font-mono font-bold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition-all shadow-xs" />
-                </div>
-              </div>
-
+            <form @submit.prevent="editingAccount ? updateAccount() : submitAccount()" class="space-y-5 relative z-10" dir="rtl">
+              <!-- Step 1: Account Type + Plain-Kurdish Helper -->
               <div class="space-y-2">
-                <label class="text-xs font-black text-slate-500 uppercase tracking-widest px-2">جۆری حیساب</label>
-                <select v-model="activeForm.type" required class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-slate-900 font-bold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none appearance-none cursor-pointer shadow-xs">
-                  <option value="vault">قاسە / سندوق (Vault)</option>
-                  <option value="client">کڕیار / وەکیل (Client)</option>
-                  <option value="revenue">داهات (Revenue)</option>
-                  <option value="expense">مەسروفات (Expense)</option>
-                  <option value="equity">سەرمایە (Equity)</option>
+                <div class="flex items-center justify-between px-1">
+                  <label class="text-xs font-black text-slate-600 dark:text-slate-300">١. جۆری حیساب هەڵبژێرە</label>
+                  <span v-if="isCoreSystemAccount" class="text-[10px] font-black text-amber-600 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-lg">
+                    🔒 حیسابی بنەڕەتی سیستەم
+                  </span>
+                </div>
+                <select v-model="activeForm.type" :disabled="isCoreSystemAccount" required
+                  class="w-full bg-white dark:bg-[#071133] border border-slate-200 dark:border-blue-400/20 rounded-2xl px-5 py-3.5 text-slate-900 dark:text-white font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed">
+                  <option value="client">کڕیار / وەکیل (Client) — کۆدی 161xxx</option>
+                  <option value="vault">قاسە / سندوق (Vault) — کۆدی 181xx</option>
+                  <option value="expense">مەسروفات (Expense) — کۆدی 321xx</option>
+                  <option value="revenue">داهات (Revenue) — کۆدی 401xx</option>
+                  <option value="equity">سەرمایە (Equity) — کۆدی 211xx</option>
                 </select>
+
+                <!-- Plain-Kurdish Beginner Guidance Card -->
+                <div class="flex items-start gap-3 p-3.5 rounded-2xl border text-xs font-bold leading-relaxed"
+                     :class="currentTypeGuide.boxClass">
+                  <span class="text-base leading-none mt-0.5">{{ currentTypeGuide.icon }}</span>
+                  <div class="space-y-0.5">
+                    <div class="font-black">{{ currentTypeGuide.title }}</div>
+                    <p class="opacity-85 font-semibold">{{ currentTypeGuide.desc }}</p>
+                  </div>
+                </div>
               </div>
 
-              <!-- Global account toggle -->
-              <div v-if="['vault', 'client', 'expense', 'revenue', 'equity'].includes(activeForm.type)" class="flex items-center gap-3 bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-xs">
-                <input v-model="activeForm.is_global" id="is_global_checkbox" type="checkbox" class="w-5 h-5 text-emerald-600 bg-white border-slate-300 rounded focus:ring-emerald-600 cursor-pointer" />
-                <label for="is_global_checkbox" class="text-xs font-black text-slate-700 cursor-pointer select-none">
-                  ئەمە وەک حسابی گشتی (Global) بۆ هەموو لقەکان دیاری بکە
+              <!-- Protected Core Account Notice -->
+              <div v-if="isCoreSystemAccount" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-bold flex items-start gap-2.5">
+                <span class="text-base leading-none">🛡️</span>
+                <span>ئەمە حیسابێکی بنەڕەتیی سیستەمی موەحەدە (<span class="font-mono font-black">{{ editingAccount?.code }}</span>). بۆ پاراستنی ژمێریاری کۆمپانیا، تەنها دەتوانیت <b>ناوەکەی</b> بگۆڕیت و جۆرەکەی قفڵکراوە.</span>
+              </div>
+
+              <!-- Step 2: Name & Smart IUAS Code -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label class="text-xs font-black text-slate-600 dark:text-slate-300 px-1">٢. ناوی حیساب</label>
+                  <input v-model.trim="activeForm.name" required type="text" placeholder="بۆ نموونە: وەکیلی هەولێر - کاک ئازاد"
+                    :class="nameConflict ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-slate-200 dark:border-blue-400/20 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20'"
+                    class="w-full bg-white dark:bg-[#071133] border rounded-2xl px-5 py-3.5 text-slate-900 dark:text-white font-bold outline-none transition-all shadow-xs" />
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between px-1">
+                    <label class="text-xs font-black text-slate-600 dark:text-slate-300">٣. کۆدی موەحەد (Code)</label>
+                    <button v-if="!isCoreSystemAccount" type="button" @click="applySuggestedCode" :disabled="fetchingCode"
+                      class="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-1 rounded-lg bg-blue-600/15 hover:bg-blue-600 text-blue-600 dark:text-sky-300 hover:text-white border border-blue-500/25 transition-all cursor-pointer">
+                      <span>✨</span>
+                      <span>{{ fetchingCode ? '...' : (suggestedCode ? `پێشنیار: ${suggestedCode}` : 'کۆدی ئۆتۆماتیک') }}</span>
+                    </button>
+                  </div>
+                  <input v-model.trim="activeForm.code" :disabled="isCoreSystemAccount" required type="text" dir="ltr" placeholder="161001"
+                    :class="codeConflict ? 'border-rose-500 ring-2 ring-rose-500/20' : (iuasMismatchWarning ? 'border-amber-500 ring-2 ring-amber-500/20' : 'border-slate-200 dark:border-blue-400/20 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20')"
+                    class="w-full bg-white dark:bg-[#071133] border rounded-2xl px-5 py-3.5 text-slate-900 dark:text-white font-mono font-black text-left outline-none transition-all shadow-xs disabled:opacity-60" />
+                </div>
+              </div>
+
+              <!-- Live Guard Alerts Stack (Branded Red / Amber / Emerald) -->
+              <div class="space-y-2.5">
+                <!-- 🔴 Duplicate Code Error -->
+                <div v-if="codeConflict" class="p-4 rounded-2xl bg-rose-500/12 border-2 border-rose-500/40 text-rose-700 dark:text-rose-200 text-xs font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-2.5">
+                    <span class="text-lg leading-none">⛔</span>
+                    <div>
+                      <div class="font-black text-rose-600 dark:text-rose-300">کۆدی «{{ activeForm.code }}» دووبارەیە!</div>
+                      <p class="mt-0.5 opacity-90">ئەم کۆدە پێشتر بۆ حیسابی «<b>{{ codeConflict.name }}</b>» بەکارهاتووە. ناتوانرێت دوو حیساب هەمان کۆدیان هەبێت.</p>
+                    </div>
+                  </div>
+                  <button v-if="suggestedCode && !isCoreSystemAccount" type="button" @click="applySuggestedCode"
+                    class="shrink-0 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[11px] shadow-md transition-all cursor-pointer">
+                    بیکە بە {{ suggestedCode }}
+                  </button>
+                </div>
+
+                <!-- 🔴 Duplicate Name Error -->
+                <div v-if="nameConflict" class="p-4 rounded-2xl bg-rose-500/12 border-2 border-rose-500/40 text-rose-700 dark:text-rose-200 text-xs font-bold flex items-start gap-2.5">
+                  <span class="text-lg leading-none">⛔</span>
+                  <div>
+                    <div class="font-black text-rose-600 dark:text-rose-300">ناوی «{{ activeForm.name }}» پێشتر تۆمارکراوە!</div>
+                    <p class="mt-0.5 opacity-90">حیسابێک بەم ناوەوە هەیە (کۆد: <span class="font-mono font-black">{{ nameConflict.code }}</span>). تکایە ناوێکی جیاواز یان نازناوێکی بۆ زیاد بکە تا تێکەڵ نەبن.</p>
+                  </div>
+                </div>
+
+                <!-- 🟡 IUAS Prefix Mismatch Warning -->
+                <div v-else-if="iuasMismatchWarning && !codeConflict" class="p-4 rounded-2xl bg-amber-500/12 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-start gap-2.5">
+                    <span class="text-lg leading-none">⚠️</span>
+                    <div>
+                      <div class="font-black text-amber-700 dark:text-amber-300">ئاگاداری سیستەمی موەحەدی عێراقی!</div>
+                      <p class="mt-0.5 opacity-90">{{ iuasMismatchWarning }}</p>
+                    </div>
+                  </div>
+                  <button v-if="suggestedCode" type="button" @click="applySuggestedCode"
+                    class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-[11px] shadow-md transition-all cursor-pointer">
+                    چاککردن ({{ suggestedCode }})
+                  </button>
+                </div>
+
+                <!-- 🟢 All Clear Verification Pill -->
+                <div v-else-if="activeForm.name && activeForm.code && !codeConflict && !nameConflict"
+                     class="px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-black flex items-center gap-2">
+                  <span>✅</span>
+                  <span>کۆد و ناوەکە بێ دووبارەن و لەگەڵ سیستەمی موەحەدی عێراقی دەگونجێن.</span>
+                </div>
+              </div>
+
+              <!-- Step 3: Global vs Branch Assignment -->
+              <div v-if="['vault', 'client', 'expense', 'revenue', 'equity'].includes(activeForm.type)" class="flex items-center gap-3 bg-slate-50 dark:bg-white/5 p-4 rounded-2xl border border-slate-200 dark:border-blue-400/15 shadow-xs">
+                <input v-model="activeForm.is_global" id="is_global_checkbox" type="checkbox" class="w-5 h-5 text-blue-600 bg-white border-slate-300 rounded focus:ring-blue-600 cursor-pointer" />
+                <label for="is_global_checkbox" class="text-xs font-black text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                  ئەم حیسابە وەک گشتی (Global) لە هەموو لقەکاندا دەرکەوێت
                 </label>
               </div>
 
               <div v-if="!activeForm.is_global" class="space-y-2">
-                <label class="text-xs font-black text-slate-500 uppercase tracking-widest px-2">بۆ کام لق (Branch)</label>
-                <select v-model="activeForm.branch_id" :required="!activeForm.is_global" class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-slate-900 font-bold focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none appearance-none cursor-pointer shadow-xs">
+                <label class="text-xs font-black text-slate-600 dark:text-slate-300 px-1">بۆ کام لق (Branch)</label>
+                <select v-model="activeForm.branch_id" :required="!activeForm.is_global" class="w-full bg-white dark:bg-[#071133] border border-slate-200 dark:border-blue-400/20 rounded-2xl px-5 py-3.5 text-slate-900 dark:text-white font-bold focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none cursor-pointer shadow-xs">
                   <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }} ({{ b.location }})</option>
                 </select>
               </div>
 
-              <div class="space-y-2">
-                <label class="text-xs font-black text-slate-500 uppercase tracking-widest px-2">تێبینی (ئارەزوومەندانە)</label>
-                <textarea v-model="activeForm.notes" rows="3" class="w-full bg-white border border-slate-200 rounded-2xl px-6 py-4 text-slate-900 font-medium focus:border-blue-600 focus:ring-1 focus:ring-blue-600 outline-none transition-all shadow-xs"></textarea>
+              <!-- Optional Contact Info (helpful for Agents/Clients) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <label class="text-xs font-black text-slate-600 dark:text-slate-300 px-1">مۆبایل (ئارەزوومەندانە)</label>
+                  <input v-model="activeForm.mobile" type="text" dir="ltr" placeholder="0770 000 0000"
+                    class="w-full bg-white dark:bg-[#071133] border border-slate-200 dark:border-blue-400/20 rounded-2xl px-5 py-3 text-slate-900 dark:text-white font-mono font-bold text-left focus:border-blue-500 outline-none transition-all shadow-xs" />
+                </div>
+                <div class="space-y-2">
+                  <label class="text-xs font-black text-slate-600 dark:text-slate-300 px-1">ناونیشان / تێبینی (ئارەزوومەندانە)</label>
+                  <input v-model="activeForm.address" type="text" placeholder="بۆ نموونە: بازاڕی دۆلارەکە - سلێمانی"
+                    class="w-full bg-white dark:bg-[#071133] border border-slate-200 dark:border-blue-400/20 rounded-2xl px-5 py-3 text-slate-900 dark:text-white font-semibold focus:border-blue-500 outline-none transition-all shadow-xs" />
+                </div>
               </div>
 
-              <div class="flex gap-4 pt-4">
-                <button type="submit" :disabled="loading" 
-                  class="flex-1 py-5 text-white font-black text-lg rounded-2xl transition-all shadow-md active:scale-95 disabled:opacity-50"
-                  :class="editingAccount ? 'bg-blue-600 hover:bg-blue-700 shadow-blue-600/10' : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/10'">
-                  {{ loading ? 'خەریکی پاشەکەوتکردنە...' : (editingAccount ? 'نوێکردنەوەی حساب' : 'تۆمارکردنی حساب') }}
+              <div class="flex gap-3 pt-3">
+                <button type="submit" :disabled="loading || !!codeConflict || !!nameConflict"
+                  class="flex-1 py-4 text-white font-black text-base rounded-2xl transition-all shadow-lg active:scale-95 disabled:opacity-45 disabled:cursor-not-allowed"
+                  :class="editingAccount ? 'bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-600/25' : 'bg-gradient-to-l from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-600/25'">
+                  {{ loading ? 'خەریکی پاشەکەوتکردنە...' : (editingAccount ? 'پاشەکەوتکردنی گۆڕانکاری' : 'تۆمارکردنی حیساب') }}
                 </button>
-                <button type="button" @click="closeModals" class="px-8 py-5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 hover:text-slate-900 font-black rounded-2xl shadow-xs">پاشگەزبوونەوە</button>
+                <button type="button" @click="closeModals" class="px-7 py-4 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-black rounded-2xl">پاشگەزبوونەوە</button>
               </div>
             </form>
           </div>
@@ -193,10 +295,64 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import axios from '../../plugins/axios'
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js'
 import { useAuthStore } from '../../stores/auth'
+
+const PROTECTED_SYSTEM_CODES = ['181', '211', '281', '321', '384', '401', '484', '9999']
+
+const IUAS_GUIDES = {
+  client: {
+    icon: '🤝',
+    prefix: '161',
+    title: 'کڕیار / وەکیل — کۆدی موەحەد: 161xxx',
+    desc: 'بۆ هەموو وەکیل، مشتەری، و کۆمپانیاکان کە حەواڵە، قەرز، یان مامەڵەیان لەگەڵ دەکەیت (وەک: 161001، 161002...).',
+    boxClass: 'bg-blue-500/10 border-blue-500/25 text-blue-800 dark:text-sky-200',
+  },
+  vault: {
+    icon: '🏦',
+    prefix: '181',
+    title: 'قاسە / سندوق — کۆدی موەحەد: 181xx',
+    desc: 'تەنها کاتێک ئەمە هەڵبژێرە کە بەڕاستی قاسەیەکی نەقدی/ئەمانەتی جیاوازت هەبێت و پارەی کاشی بخەیتە ناوی.',
+    boxClass: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-200',
+  },
+  expense: {
+    icon: '📉',
+    prefix: '321',
+    title: 'مەسروفات — کۆدی موەحەد: 321xx',
+    desc: 'بۆ خەرجییەکانی ڕۆژانەی کۆمپانیا (وەک کرێ، کارەبا، چا، مووچە، ئینتەرنێت).',
+    boxClass: 'bg-rose-500/10 border-rose-500/25 text-rose-800 dark:text-rose-200',
+  },
+  revenue: {
+    icon: '📈',
+    prefix: '401',
+    title: 'داهات — کۆدی موەحەد: 401xx',
+    desc: 'بۆ سەرچاوەی قازانج و داهاتی نوێ (تێبینی: کۆدی 401 پێشتر بۆ داهاتی عمولە دانراوە).',
+    boxClass: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-800 dark:text-indigo-200',
+  },
+  equity: {
+    icon: '💎',
+    prefix: '211',
+    title: 'سەرمایە — کۆدی موەحەد: 211xx',
+    desc: 'بۆ سەرمایەی خاوەن کار و حیسابی شەریکەکان.',
+    boxClass: 'bg-purple-500/10 border-purple-500/25 text-purple-800 dark:text-purple-200',
+  },
+}
+
+const isDarkTheme = () => document.documentElement.classList.contains('dark')
+const swalTheme = () => isDarkTheme()
+  ? { background: '#0B1742', color: '#F8FAFC', customClass: { popup: 'rounded-[2rem] border border-blue-400/25 shadow-2xl', title: 'font-black text-xl text-white', htmlContainer: 'font-bold text-slate-200' } }
+  : { background: '#ffffff', color: '#0f172a', customClass: { popup: 'rounded-[2rem] border border-slate-200 shadow-2xl', title: 'font-black text-xl text-slate-900', htmlContainer: 'font-bold text-slate-600' } }
+
+const normalizeArabicKurdish = (str) => String(str || '')
+  .trim()
+  .toLowerCase()
+  .replace(/\s+/g, ' ')
+  .replace(/[أإآ]/g, 'ا')
+  .replace(/ي/g, 'ی')
+  .replace(/ك/g, 'ک')
+  .replace(/ة/g, 'ە')
 
 const auth = useAuthStore()
 const can = (permission) => {
@@ -220,10 +376,13 @@ const form = ref({
   name: '',
   code: '',
   type: 'client',
-  notes: '',
+  mobile: '',
+  address: '',
   branch_id: null,
   is_global: false
 })
+const suggestedCode = ref('')
+const fetchingCode = ref(false)
 
 const typeLabels = {
   vault: 'قاسە/سندوق',
@@ -292,16 +451,130 @@ const getTypeStyle = (type) => {
 }
 
 const editingAccount = ref(null)
-const editForm = ref({ name: '', type: '', code: '', notes: '', branch_id: null, is_global: false })
+const editForm = ref({ name: '', type: '', code: '', mobile: '', address: '', branch_id: null, is_global: false })
 
 const activeForm = computed(() => editingAccount.value ? editForm.value : form.value)
 
+const isCoreSystemAccount = computed(() => {
+  if (!editingAccount.value) return false
+  return PROTECTED_SYSTEM_CODES.includes(String(editingAccount.value.code || '').trim())
+})
+
+const currentTypeGuide = computed(() => IUAS_GUIDES[activeForm.value.type] || IUAS_GUIDES.client)
+
+// Live Duplicate Code Guard (same branch or global)
+const codeConflict = computed(() => {
+  const raw = String(activeForm.value.code || '').trim()
+  if (!raw) return null
+  const ignoreId = editingAccount.value?.id
+  const targetIsGlobal = !!activeForm.value.is_global
+  const targetBranch = activeForm.value.branch_id
+
+  return accounts.value.find(a => {
+    if (a.id === ignoreId) return false
+    if (String(a.code || '').trim() !== raw) return false
+    if (targetIsGlobal || a.is_global) return true
+    if (!targetBranch || !a.branch_id) return true
+    return Number(a.branch_id) === Number(targetBranch)
+  }) || null
+})
+
+// Live Duplicate Name Guard (normalized Kurdish/Arabic spelling)
+const nameConflict = computed(() => {
+  const norm = normalizeArabicKurdish(activeForm.value.name)
+  if (!norm || norm.length < 2) return null
+  const ignoreId = editingAccount.value?.id
+  return accounts.value.find(a => a.id !== ignoreId && normalizeArabicKurdish(a.name) === norm) || null
+})
+
+// Live IUAS Prefix Mismatch Guard
+const iuasMismatchWarning = computed(() => {
+  if (isCoreSystemAccount.value) return ''
+  const code = String(activeForm.value.code || '').trim()
+  const type = activeForm.value.type
+  if (!code || !type) return ''
+  const guide = IUAS_GUIDES[type]
+  if (!guide) return ''
+
+  if (code.startsWith('181') && type !== 'vault') {
+    return `کۆدی «${code}» تایبەتە بە قاسە و سندوق (181)! بۆ ${typeLabels[type]} باشترە کۆد بە «${guide.prefix}» دەست پێبکات تا تێکەڵی قاسە نەبێت.`
+  }
+  if (code.startsWith('401') && type !== 'revenue') {
+    return `کۆدی «${code}» تایبەتە بە داهات و عمولە (401)! بۆ ${typeLabels[type]} دەبێت بە «${guide.prefix}» دەست پێبکات.`
+  }
+  if (code.startsWith('321') && type !== 'expense') {
+    return `کۆدی «${code}» تایبەتە بە مەسروفات (321)! بۆ ${typeLabels[type]} دەبێت بە «${guide.prefix}» دەست پێبکات.`
+  }
+  if (code.startsWith('211') && type !== 'equity') {
+    return `کۆدی «${code}» تایبەتە بە سەرمایە (211)! بۆ ${typeLabels[type]} دەبێت بە «${guide.prefix}» دەست پێبکات.`
+  }
+  if (!code.startsWith(guide.prefix) && !editingAccount.value) {
+    return `بەپێی سیستەمی موەحەدی عێراقی، کۆدی «${typeLabels[type]}» باشترە بە «${guide.prefix}» دەست پێبکات (بۆ نموونە: ${suggestedCode.value || guide.prefix + '001'}) تا حیساباتت ڕێک بێت.`
+  }
+  return ''
+})
+
+async function fetchNextCode(type, autoFill = false) {
+  fetchingCode.value = true
+  try {
+    const { data } = await axios.get('/accounts/next-code', { params: { type: type || 'client' } })
+    suggestedCode.value = data.suggested_code || ''
+    if (autoFill && !editingAccount.value && suggestedCode.value) {
+      form.value.code = suggestedCode.value
+    }
+  } catch (e) {
+    console.error(e)
+  } finally {
+    fetchingCode.value = false
+  }
+}
+
+function applySuggestedCode() {
+  if (suggestedCode.value) {
+    activeForm.value.code = suggestedCode.value
+  } else {
+    fetchNextCode(activeForm.value.type, true)
+  }
+}
+
+async function openCreateModal() {
+  editingAccount.value = null
+  form.value = {
+    name: '',
+    code: '',
+    type: 'client',
+    mobile: '',
+    address: '',
+    branch_id: auth.user?.branch_id || branches.value[0]?.id || null,
+    is_global: false
+  }
+  showCreateModal.value = true
+  await fetchNextCode('client', true)
+}
+
+watch(() => form.value.type, (newType) => {
+  if (showCreateModal.value && !editingAccount.value) {
+    fetchNextCode(newType, true)
+  }
+})
+
 function openEditModal(acc) {
+  showCreateModal.value = false
   editingAccount.value = acc
   editForm.value = { ...acc, is_global: !!acc.is_global }
+  fetchNextCode(acc.type, false)
+}
+
+function extractKurdishError(e, fallback) {
+  const errors = e.response?.data?.errors
+  if (errors && typeof errors === 'object') {
+    return Object.values(errors).flat().map(line => `<div class="py-1">• ${line}</div>`).join('')
+  }
+  return e.response?.data?.message || e.response?.data?.error || fallback
 }
 
 async function updateAccount() {
+  if (codeConflict.value || nameConflict.value) return
   loading.value = true
   try {
     const payload = { ...editForm.value }
@@ -316,32 +589,21 @@ async function updateAccount() {
     editingAccount.value = null
     
     Swal.fire({
+      ...swalTheme(),
       icon: 'success',
       title: 'سەرکەوتوو بوو',
       text: 'گۆڕانکارییەکان بە سەرکەوتوویی پاشەکەوت کران',
-      background: '#ffffff',
-      color: '#0f172a',
-      backdrop: 'rgba(0,0,0,0.4) blur(4px)',
       showConfirmButton: false,
-      timer: 2000,
-      customClass: {
-        popup: 'rounded-[2.5rem] border border-slate-200 shadow-2xl',
-        title: 'font-black text-2xl',
-        htmlContainer: 'font-bold text-slate-600'
-      }
+      timer: 2000
     })
   } catch (e) {
     Swal.fire({
+      ...swalTheme(),
       icon: 'error',
-      title: 'هەڵە ڕوویدا',
-      text: e.response?.data?.message || e.response?.data?.error || 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێت',
-      background: '#ffffff',
-      color: '#0f172a',
-      confirmButtonColor: '#2563eb',
-      customClass: {
-        popup: 'rounded-[2.5rem] border border-slate-200 shadow-2xl',
-        confirmButton: 'px-10 py-4 text-white rounded-2xl font-black'
-      }
+      title: 'نەتوانرا گۆڕانکارییەکە پاشەکەوت بکرێت',
+      html: `<div dir="rtl" class="text-right text-sm leading-relaxed">${extractKurdishError(e, 'تکایە زانیارییەکان بپشکنەوە و دووبارە هەوڵ بدەرەوە')}</div>`,
+      confirmButtonText: 'تێگەیشتم',
+      confirmButtonColor: '#2563eb'
     })
   } finally {
     loading.value = false
@@ -350,21 +612,15 @@ async function updateAccount() {
 
 async function deleteAccount(id) {
   const result = await Swal.fire({
+    ...swalTheme(),
     title: 'دڵنیایت لە سڕینەوە؟',
-    text: "ئەم کارە ناگەڕێتەوە و هەموو داتاکانی ئەم حیسابە لەدەست دەچێت",
+    text: "ئەم کارە تۆمار دەکرێت لە بەدواداچوونی ورد (Forensic Audit).",
     icon: 'warning',
     showCancelButton: true,
-    confirmButtonText: 'بەڵێ، بیسرەوە',
+    confirmButtonText: 'بەڵێ، بیسڕەوە',
     cancelButtonText: 'پەشیمانم',
-    background: '#ffffff',
-    color: '#0f172a',
     confirmButtonColor: '#dc2626',
-    cancelButtonColor: '#64748b',
-    customClass: {
-      popup: 'rounded-[2.5rem] border border-slate-200 shadow-2xl',
-      confirmButton: 'px-8 py-4 text-white rounded-2xl font-black mx-2',
-      cancelButton: 'px-8 py-4 text-white rounded-2xl font-black mx-2'
-    }
+    cancelButtonColor: '#64748b'
   })
 
   if (result.isConfirmed) {
@@ -373,7 +629,7 @@ async function deleteAccount(id) {
       accounts.value = accounts.value.filter(a => a.id !== id)
       Swal.fire({
         icon: 'success',
-        title: 'سڕایەوە',
+        title: 'حیسابەکە سڕایەوە',
         toast: true,
         position: 'top-end',
         showConfirmButton: false,
@@ -383,15 +639,12 @@ async function deleteAccount(id) {
       })
     } catch (e) {
       Swal.fire({
+        ...swalTheme(),
         icon: 'error',
-        title: 'ناتوانیت بیسرێیتەوە',
-        text: e.response?.data?.error || 'ئەم حیسابە مێژووی هەیە',
-        background: '#ffffff',
-        color: '#0f172a',
-        confirmButtonColor: '#dc2626',
-        customClass: {
-          popup: 'rounded-[2.5rem] border border-slate-200 shadow-2xl'
-        }
+        title: 'ناتوانیت ئەم حیسابە بسڕیتەوە',
+        html: `<div dir="rtl" class="text-right text-sm leading-relaxed">${extractKurdishError(e, 'ئەم حیسابە مێژووی مامەڵەی هەیە یان حیسابی بنەڕەتی سیستەمە.')}</div>`,
+        confirmButtonText: 'باشە',
+        confirmButtonColor: '#dc2626'
       })
     }
   }
@@ -399,7 +652,7 @@ async function deleteAccount(id) {
 
 async function fetchAccounts() {
   try {
-    const { data } = await axios.get('/accounts')
+    const { data } = await axios.get('/accounts', { params: { per_page: 500 } })
     accounts.value = data.data || data
     
     // Also fetch branches if not loaded
@@ -411,6 +664,7 @@ async function fetchAccounts() {
 }
 
 async function submitAccount() {
+  if (codeConflict.value || nameConflict.value) return
   loading.value = true
   try {
     const payload = { ...form.value }
@@ -420,33 +674,25 @@ async function submitAccount() {
     await axios.post('/accounts', payload)
     await fetchAccounts()
     showCreateModal.value = false
-    form.value = { name: '', code: '', type: 'client', notes: '', branch_id: auth.user?.branch_id, is_global: false }
+    form.value = { name: '', code: '', type: 'client', mobile: '', address: '', branch_id: auth.user?.branch_id, is_global: false }
     
     Swal.fire({
+      ...swalTheme(),
       icon: 'success',
-      title: 'سەرکەوتوو بوو',
-      text: 'حیسابەکە بە سەرکەوتوویی دروستکرا',
-      background: '#ffffff',
-      color: '#0f172a',
+      title: 'حیسابەکە دروستکرا ✅',
+      text: 'بە سەرکەوتوویی و بەپێی سیستەمی موەحەد تۆمارکرا',
+      confirmButtonText: 'باشە',
       confirmButtonColor: '#10b981',
-      customClass: {
-        popup: 'rounded-[2.5rem] border border-slate-200 shadow-2xl'
-      }
+      timer: 2200
     })
   } catch (e) {
-    let msg = 'نەتوانرا حیسابەکە دروست بکرێت'
-    if (e.response?.data?.errors) msg = Object.values(e.response.data.errors).flat().join('<br>')
-    
     Swal.fire({
+      ...swalTheme(),
       icon: 'error',
-      title: 'هەڵە',
-      html: `<div dir="rtl" class="text-right text-sm font-bold">${msg}</div>`,
-      background: '#ffffff',
-      color: '#0f172a',
-      confirmButtonColor: '#dc2626',
-      customClass: {
-        popup: 'rounded-[2.5rem] border border-slate-200 shadow-2xl'
-      }
+      title: 'نەتوانرا حیسابەکە دروست بکرێت',
+      html: `<div dir="rtl" class="text-right text-sm leading-relaxed">${extractKurdishError(e, 'تکایە کۆد و ناوەکە بپشکنەوە')}</div>`,
+      confirmButtonText: 'تێگەیشتم و چاکی دەکەم',
+      confirmButtonColor: '#dc2626'
     })
   } finally {
     loading.value = false
@@ -456,7 +702,8 @@ async function submitAccount() {
 function closeModals() {
   showCreateModal.value = false
   editingAccount.value = null
-  form.value = { name: '', type: 'client', code: '', notes: '', branch_id: auth.user?.branch_id, is_global: false }
+  suggestedCode.value = ''
+  form.value = { name: '', type: 'client', code: '', mobile: '', address: '', branch_id: auth.user?.branch_id, is_global: false }
 }
 
 function formatNum(val) {

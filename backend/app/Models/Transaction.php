@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 use App\Traits\BelongsToBranch;
+use App\Traits\HasAudit;
 
 class Transaction extends Model
 {
-    use SoftDeletes, BelongsToBranch;
+    use SoftDeletes, BelongsToBranch, HasAudit;
 
     protected $fillable = [
         'user_id',
