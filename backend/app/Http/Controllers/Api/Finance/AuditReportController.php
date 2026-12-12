@@ -43,14 +43,18 @@ class AuditReportController extends Controller
         // 4. Expenses (type = 'expense' & IUAS Group 3/5)
         $expenses = $this->getAggregatesByGroup('expenses', $fromDate, $toDate, $branchId);
 
-        // 5. Detailed Vault Status (Filtering by branch if requested)
+        // 5. Detailed Vault Status (Filtering by branch if requested, including Global Vaults)
         $vaultQuery = DB::table('account_summaries')
             ->join('accounts', 'account_summaries.account_id', '=', 'accounts.id')
             ->join('currencies', 'account_summaries.currency_id', '=', 'currencies.id')
+            ->whereNull('accounts.deleted_at')
             ->where('accounts.type', 'vault');
 
         if ($branchId && $branchId !== 'all') {
-            $vaultQuery->where('accounts.branch_id', $branchId);
+            $vaultQuery->where(function ($q) use ($branchId) {
+                $q->where('accounts.branch_id', $branchId)
+                  ->orWhere('accounts.is_global', true);
+            });
         }
 
         $vaults = $vaultQuery->select(
@@ -66,11 +70,15 @@ class AuditReportController extends Controller
             ->join('accounts', 'journal_entries.account_id', '=', 'accounts.id')
             ->join('currencies', 'journal_entries.currency_id', '=', 'currencies.id')
             ->whereNull('journal_entries.deleted_at')
+            ->whereNull('accounts.deleted_at')
             ->where('accounts.type', 'vault')
             ->whereBetween('journal_entries.date', [$fromDate, $toDate]);
 
         if ($branchId && $branchId !== 'all') {
-            $forensicsQuery->where('accounts.branch_id', $branchId);
+            $forensicsQuery->where(function ($q) use ($branchId) {
+                $q->where('accounts.branch_id', $branchId)
+                  ->orWhere('accounts.is_global', true);
+            });
         }
 
         $vaultForensics = $forensicsQuery->select(
@@ -91,11 +99,15 @@ class AuditReportController extends Controller
             ->join('currencies', 'journal_entries.currency_id', '=', 'currencies.id')
             ->leftJoin('users', 'journal_entries.user_id', '=', 'users.id')
             ->whereNull('journal_entries.deleted_at')
+            ->whereNull('accounts.deleted_at')
             ->where('accounts.type', 'vault')
             ->whereBetween('journal_entries.date', [$fromDate, $toDate]);
 
         if ($branchId && $branchId !== 'all') {
-            $forensicsDetailsQuery->where('accounts.branch_id', $branchId);
+            $forensicsDetailsQuery->where(function ($q) use ($branchId) {
+                $q->where('accounts.branch_id', $branchId)
+                  ->orWhere('accounts.is_global', true);
+            });
         }
 
         $vaultDetails = $forensicsDetailsQuery->select(

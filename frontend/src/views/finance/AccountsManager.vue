@@ -157,7 +157,7 @@
               </div>
 
               <!-- Global account toggle -->
-              <div v-if="['expense', 'revenue', 'equity'].includes(activeForm.type)" class="flex items-center gap-3 bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <div v-if="['vault', 'client', 'expense', 'revenue', 'equity'].includes(activeForm.type)" class="flex items-center gap-3 bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-xs">
                 <input v-model="activeForm.is_global" id="is_global_checkbox" type="checkbox" class="w-5 h-5 text-emerald-600 bg-white border-slate-300 rounded focus:ring-emerald-600 cursor-pointer" />
                 <label for="is_global_checkbox" class="text-xs font-black text-slate-700 cursor-pointer select-none">
                   ئەمە وەک حسابی گشتی (Global) بۆ هەموو لقەکان دیاری بکە
@@ -310,7 +310,9 @@ async function updateAccount() {
     }
     const { data } = await axios.put(`/accounts/${editingAccount.value.id}`, payload)
     const index = accounts.value.findIndex(a => a.id === data.id)
-    accounts.value[index] = data
+    if (index !== -1) {
+      accounts.value[index] = { ...accounts.value[index], ...data }
+    }
     editingAccount.value = null
     
     Swal.fire({
@@ -332,7 +334,7 @@ async function updateAccount() {
     Swal.fire({
       icon: 'error',
       title: 'هەڵە ڕوویدا',
-      text: e.response?.data?.error || 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێت',
+      text: e.response?.data?.message || e.response?.data?.error || 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێت',
       background: '#ffffff',
       color: '#0f172a',
       confirmButtonColor: '#2563eb',

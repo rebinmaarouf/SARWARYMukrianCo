@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Account;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
 {
@@ -98,9 +99,30 @@ class AccountController extends Controller
     {
         $this->authorizeAccountAction('create accounts');
 
+        $isGlobal = (bool) $request->boolean('is_global');
+        $branchId = $isGlobal ? null : ($request->input('branch_id') ?? auth()->user()?->branch_id);
+
         $validated = $request->validate([
-            'code' => 'nullable|string|unique:accounts,code',
-            'name' => 'required|string|max:255|unique:accounts,name',
+            'code' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('accounts', 'code')
+                    ->whereNull('deleted_at')
+                    ->where(function ($q) use ($branchId, $isGlobal) {
+                        if ($isGlobal || !$branchId) {
+                            $q->where('is_global', true);
+                        } else {
+                            $q->where('branch_id', $branchId);
+                        }
+                    }),
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('accounts', 'name')->whereNull('deleted_at'),
+            ],
             'mobile' => 'nullable|string|max:50',
             'address' => 'nullable|string|max:500',
             'type' => 'required|string|in:vault,client,expense,equity,revenue,general',
@@ -108,6 +130,9 @@ class AccountController extends Controller
             'branch_id' => 'nullable|integer',
             'is_global' => 'nullable|boolean'
         ]);
+
+        $validated['is_global'] = $isGlobal;
+        $validated['branch_id'] = $isGlobal ? null : $branchId;
 
         $account = Account::create($validated);
 
@@ -144,17 +169,53 @@ class AccountController extends Controller
     {
         $this->authorizeAccountAction('edit accounts');
 
+        $isGlobal = $request->has('is_global') ? (bool) $request->boolean('is_global') : (bool) $account->is_global;
+        $branchId = $isGlobal ? null : ($request->has('branch_id') ? $request->input('branch_id') : $account->branch_id);
+
         $validated = $request->validate([
-            'name' => 'nullable|string|max:255|unique:accounts,name,' . $account->id,
-            'type' => 'nullable|in:vault,client,revenue,expense,equity',
-            'code' => 'nullable|unique:accounts,code,' . $account->id,
-            'notes' => 'nullable|string',
+            'name' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('accounts', 'name')->whereNull('deleted_at')->ignore($account->id),
+            ],
+            'type' => 'nullable|in:vault,client,customer,revenue,expense,equity,general',
+            'code' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('accounts', 'code')
+                    ->whereNull('deleted_at')
+                    ->where(function ($q) use ($branchId, $isGlobal) {
+                        if ($isGlobal || !$branchId) {
+                            $q->where('is_global', true);
+                        } else {
+                            $q->where('branch_id', $branchId);
+                        }
+                    })
+                    ->ignore($account->id),
+            ],
+            'mobile' => 'nullable|string|max:50',
+            'address' => 'nullable|string|max:500',
             'branch_id' => 'nullable|integer',
             'is_global' => 'nullable|boolean'
         ]);
 
-        $account->update(array_filter($validated));
-        return response()->json($account);
+        $payload = [];
+        foreach (['name', 'type', 'code', 'mobile', 'address'] as $field) {
+            if (array_key_exists($field, $validated) && $validated[$field] !== null) {
+                $payload[$field] = $validated[$field];
+            }
+        }
+        if ($request->has('is_global')) {
+            $payload['is_global'] = $isGlobal;
+            $payload['branch_id'] = $isGlobal ? null : $branchId;
+        } elseif ($request->has('branch_id') && !$isGlobal) {
+            $payload['branch_id'] = $branchId;
+        }
+
+        $account->update($payload);
+        return response()->json($account->fresh(['parent', 'branch']));
     }
 
     /**

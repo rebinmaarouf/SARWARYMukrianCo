@@ -13,14 +13,18 @@ class SmartAnalyticsService
      */
     public static function getLiquidityAndAnomalies($branchId = null)
     {
-        // 1. Get Current physical vault balances
+        // 1. Get Current physical vault balances (including Global Vaults)
         $vaultBalancesQuery = DB::table('account_summaries')
             ->join('accounts', 'account_summaries.account_id', '=', 'accounts.id')
             ->join('currencies', 'account_summaries.currency_id', '=', 'currencies.id')
+            ->whereNull('accounts.deleted_at')
             ->where('accounts.type', 'vault');
 
         if ($branchId && $branchId !== 'all') {
-            $vaultBalancesQuery->where('accounts.branch_id', $branchId);
+            $vaultBalancesQuery->where(function ($q) use ($branchId) {
+                $q->where('accounts.branch_id', $branchId)
+                  ->orWhere('accounts.is_global', true);
+            });
         }
 
         $balances = $vaultBalancesQuery->select(
@@ -45,12 +49,16 @@ class SmartAnalyticsService
                 ->join('accounts', 'journal_entries.account_id', '=', 'accounts.id')
                 ->join('currencies', 'journal_entries.currency_id', '=', 'currencies.id')
                 ->whereNull('journal_entries.deleted_at')
+                ->whereNull('accounts.deleted_at')
                 ->where('accounts.type', 'vault')
                 ->where('currencies.code', $currency)
                 ->where('journal_entries.date', '>=', $thirtyDaysAgo);
 
             if ($branchId && $branchId !== 'all') {
-                $outflowQuery->where('accounts.branch_id', $branchId);
+                $outflowQuery->where(function ($q) use ($branchId) {
+                    $q->where('accounts.branch_id', $branchId)
+                      ->orWhere('accounts.is_global', true);
+                });
             }
 
             $dailyOutflows = $outflowQuery->select(
